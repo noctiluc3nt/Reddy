@@ -69,7 +69,7 @@ gapfilling=function(var,nmissing=4,method="linear") {
 #'@param var timeseries
 #'@param tres1 time resolution [s] of the given timeseries \code{var}, default \code{tres1 = 0.05} (for 20 Hz)
 #'@param tres2 desired time resolution(s) [s] of the averaged timeseries (scalar or vector), default \code{tres2 = c(1,10,30)*60} (for 1, 10 and 30 minutes)
-#'@return list containing mean and standard deviation of the timeseries for the desired time interval(s)
+#'@return list containing mean, sd, max, min, median and sum of the timeseries for the desired time interval(s) (one element per interval), the averaging time in minutes and the number of averaged values
 #'@export
 #'@importFrom RcppRoll roll_mean roll_sd roll_max roll_min roll_median roll_sum
 #'

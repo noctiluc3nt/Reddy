@@ -56,7 +56,7 @@ calc_theta = function(temp,pres) {
 
 #' Virtual temperature
 #'
-#'@description Calculates virtual temperature for given temperature and specific humidity (mixing ratio)
+#'@description Calculates virtual temperature for given temperature and specific humidity
 #'@param temp temperature [K]
 #'@param q specific humidity [kg/kg]
 #'@return virtual temperature [K]
@@ -206,8 +206,8 @@ calc_windspeed = function(u,v,w=NULL) {
 #' Gust Factor
 #'
 #'@description Calculates gust factor G := ws_max/ws_mean
-#'@param ws_max wind speed [m/s]
-#'@param ws_mean wind speed maximum [m/s]
+#'@param ws_max wind speed maximum [m/s]
+#'@param ws_mean mean wind speed [m/s]
 #'
 #'@return gust factor [-]
 #'@export

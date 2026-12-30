@@ -93,9 +93,9 @@ calc_zeta = function(z,L) {
 #' Horizontal Turbulence Intensity TI
 #'
 #'@description Calculates horizontal turbulence intensity \code{TI = sqrt(u_sd^2+v_sd^2)/ws_mean}
-#'@param u_sd standard deviation of streamwise wind (u-wind)
-#'@param v_sd standard deviation of crosswise wind (v-wind)
-#'@param ws_mean horizontal wind speed
+#'@param u_sd standard deviation of streamwise wind (u-wind) [m/s]
+#'@param v_sd standard deviation of crosswise wind (v-wind) [m/s]
+#'@param ws_mean mean horizontal wind speed [m/s]
 #'
 #'@return horizontal turbulence intensity [-]
 #'@export
@@ -110,14 +110,14 @@ calc_ti = function(u_sd,v_sd,ws_mean) {
 #' Vertical Turbulence Intensity Iw
 #'
 #'@description Calculates vertical turbulence intensity \code{Iw = w_sd/ws_mean}
-#'@param w_sd standard deviation of vertical wind (w-wind)
-#'@param ws_mean horizontal wind speed
+#'@param w_sd standard deviation of vertical wind (w-wind) [m/s]
+#'@param ws_mean mean horizontal wind speed [m/s]
 #'
 #'@return vertical turbulence intensity [-]
 #'@export
 #'
 #'@examples
-#'calc_iw(1,3) #unstable
+#'calc_iw(1,3)
 #'
 calc_iw = function(w_sd,ws_mean) {
 	return(w_sd/ws_mean)
@@ -126,9 +126,9 @@ calc_iw = function(w_sd,ws_mean) {
 #' Velocity Aspect Ratio (VAR)
 #'
 #'@description Calculates the velocity aspect ratio: \code{VAR = sqrt(2)*w_sd/sqrt(u_sd^2+v_sd^2)}
-#'@param u_sd standard deviation of streamwise wind (u-wind)
-#'@param v_sd standard deviation of crosswise wind (v-wind)
-#'@param w_sd standard deviation of vertical wind (w-wind)
+#'@param u_sd standard deviation of streamwise wind (u-wind) [m/s]
+#'@param v_sd standard deviation of crosswise wind (v-wind) [m/s]
+#'@param w_sd standard deviation of vertical wind (w-wind) [m/s]
 #'
 #'@return velocity aspect ratio [-]
 #'@export
@@ -143,15 +143,15 @@ calc_var = function(u_sd,v_sd,w_sd) {
 
 #' Directional Shear
 #'
-#'@description Calculates a measure for directional shear alpha_uw = arctan(cov(v,w)/cov(u,w))
-#'@param cov_uw covariance cov(u,w)
-#'@param cov_vw covariance cov(v,w)
+#'@description Calculates a measure for directional shear alpha_uw = atan2(cov(v,w),cov(u,w)) in [0,360), i.e. 180 deg if there is no shear and cov(u,w)<0
+#'@param cov_uw covariance cov(u,w) [m^2/s^2]
+#'@param cov_vw covariance cov(v,w) [m^2/s^2]
 #'
 #'@return angle that describes the impact of directional shear [deg]
 #'@export
 #'
 #'@examples
-#'calc_dshear(-0.5,0) #no shear
+#'calc_dshear(-0.5,0) #no shear: 180 deg (cov_uw<0, atan2 convention)
 #'calc_dshear(-0.5,-0.1)
 #'
 calc_dshear = function(cov_uw,cov_vw) {
@@ -186,7 +186,7 @@ calc_decoupling_metric = function(w_sd,N,z=2) {
 #'@export
 #'
 #'@examples
-#'calc_ozmidov_scale(-5/3,1*10^-4)
+#'calc_ozmidov_scale(10^-3,10^-2)
 #'
 calc_ozmidov_scale = function(epsilon,N) {
 	return(sqrt(abs(epsilon)/N^3))
@@ -343,12 +343,15 @@ calc_blh = function(L,ustar,f) {
 #' Brunt-Vaisala frequency squared
 #'
 #'@description calculates Brunt-Vaisala frequency squared (N^2)
-#'@param T1 temperature at the lower level [K]
-#'@param T2 temperature at the upper level [K]
+#'@param T1 temperature at the lower level [K] (potential temperature if available)
+#'@param T2 temperature at the upper level [K] (potential temperature if available)
 #'@param dz height difference of the two measurements [m]
 #'
 #'@return N2 [1/s^2]
 #'@export
+#'
+#'@examples
+#'calc_N2(290,291,10)
 #'
 calc_N2 = function(T1,T2,dz) {
 	T0=(T1+T2)/2
@@ -359,10 +362,10 @@ calc_N2 = function(T1,T2,dz) {
 #' Calculates bulk Richardson number Ri
 #'
 #'@description calculates Richardson number Ri
+#'@param T1 temperature at the lower level [K] (potential temperature if available)
+#'@param T2 temperature at the upper level [K] (potential temperature if available)
 #'@param U1 wind speed at the lower level [m/s]
 #'@param U2 wind speed at the upper level [m/s]
-#'@param T1 temperature at the lower level [K]
-#'@param T2 temperature at the upper level [K]
 #'@param dz height difference of the two measurements [m]
 #'
 #'@return Ri [-]

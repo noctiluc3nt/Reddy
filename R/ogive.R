@@ -1,10 +1,10 @@
 #' Calculates Ogive (cumulative distribution function from cospectrum) based on MRD
 #'
-#'@description Calculates Ogive from MRD spectram
+#'@description Calculates Ogive from MRD spectrum (cumulative sum of the MRD from the smallest scale up to each scale)
 #'@param mrd an object returned from \code{calc_mrd}
 #'@param plot logical, should the ogive be plotted? default \code{plot=TRUE}
 #'@param ... arguments passed to plot function
-#'@return ogive as list containing index, m, scale, time, ogive based on mean, and ogive based on median with quantiles q25, q75
+#'@return ogive as list containing index, m, scale, time [s], ogive based on mean, and ogive based on median with quantiles q25, q75
 #'@export
 #'
 #'@examples

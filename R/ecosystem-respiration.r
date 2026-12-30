@@ -5,7 +5,7 @@
 #'@param temp temperature [K], timeseries corresponding to Reco
 #'@param Tref reference temperature [K], default \code{Tref=283.15}
 #'
-#'@return non-linear fit (with nls) for the activation energy using the Arrhenius type-temperature model
+#'@return non-linear fit (\code{nls} object) of \code{R0} [mu mol CO2/(m^2 s)] (respiration at \code{Tref}) and \code{activation_energy} [J/mol] for the model R0*exp(-E/Runiversal*(1/temp-1/Tref))
 #'@export
 #'
 fit_respiration_temperature_relation=function(Reco,temp,Tref=283.15) {
@@ -26,7 +26,7 @@ fit_respiration_temperature_relation=function(Reco,temp,Tref=283.15) {
 #'@param NEE net ecosystem exchange [mu mol CO2/(m^2 s)] (during daytime), timeseries
 #'@param PAR PAR (or shortwave incoming radiation) [mu mol photons/(m^2 s)], timeseries corresponding to NEE
 #'
-#'@return non-linear fit (with nls) for the light-response curve
+#'@return non-linear fit (\code{nls} object) of \code{Reco}, \code{alpha}, \code{Amax} for the model NEE = Reco-(alpha*PAR*Amax)/(alpha*PAR+Amax)
 #'@export
 #'
 fit_light_response_curve=function(NEE,PAR) {

@@ -70,7 +70,7 @@ calc_quadrant_analysis=function(xval,yval,do_normalization=TRUE,hole_sizes=seq(0
         exub=(product[2,]+product[4,])/(product[1,]+product[3,])
         or=(occurrence[2,]+occurrence[4,])/(occurrence[1,]+occurrence[3,])
     } else {
-        warning("The orientation has to be either + or -.")
+        stop("The orientation has to be either + or -.")
     }
     qa_out=list("hole_sizes"=hole_sizes,
             "occurrence"=occurrence,

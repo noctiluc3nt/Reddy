@@ -17,7 +17,7 @@ cp=function(){
 
 #' g
 #'
-#' gravitational acceleration [m/s^2]
+#' gravitational acceleration [m/s^2] (9.8062 m/s^2)
 #' @keywords internal
 g=function(){
 	return(9.8062)
@@ -88,7 +88,7 @@ rhoAir = function() {
 
 #' Lv
 #'
-#' latent heat of vaporization [J/kg]
+#' latent heat of vaporization [J/kg]; without \code{temp} the (constant) value at 100 degC (2264.7 kJ/kg), with \code{temp} the temperature-dependent value (3147.5-2.37*temp) kJ/kg
 #' @param temp temperature [K] (optional)
 #' @keywords internal
 Lv = function(temp=NULL) {

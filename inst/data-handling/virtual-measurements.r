@@ -9,7 +9,7 @@
 #'@param measurement_height measurement height [m], only used for calculation of the stability parameter \code{zeta}
 #'@param do_detrending logical, should the data be linearly detrended (mean is kept)? default \code{FALSE}
 #'@param do_double_rotation logical, should the wind data be double rotated? default \code{TRUE}
-#'@details The vertical-wind flag uses the mean w before rotation (after double rotation the mean w is zero by construction). Missing values are ignored in means, standard deviations and covariances. The Obukhov length uses cov(w,theta) with potential temperature, i.e. no humidity (virtual) correction.
+#'@details The vertical-wind flag uses the mean w before rotation (after double rotation the mean w is zero by construction). Missing values are ignored in means, standard deviations and covariances. The Obukhov length uses cov(w,theta) with potential temperature, i.e. no humidity (virtual) correction. The stationarity flag uses sub-intervals of length \code{as.integer(length(u)/6)}.
 #'@param do_flagging logical, should the data be flagged? default \code{TRUE}, i.e. several flags are calculated, but no data is removed, can be used for quality analysis
 #'
 #'
@@ -18,14 +18,6 @@
 #'
 #'
 EC_processing_virtual_measurements = function(u,v,w,theta,s=NULL,measurement_height=1,do_detrending=FALSE,do_double_rotation=TRUE,do_flagging=TRUE) {
-    #NA-safe linear detrending that keeps the mean
-    detrend_keep_mean = function(x) {
-        idx=seq_along(x)
-        ok=!is.na(x)
-        if (sum(ok)<3) return(x)
-        fit=lm(x[ok]~idx[ok])
-        return(x-(fit$coefficients[1]+fit$coefficients[2]*idx)+mean(fit$fitted.values))
-    }
     #given data
     do_scalar=!(is.null(s))
     #check length of data, time resolution, desired averaging time and their consistence

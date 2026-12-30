@@ -1,7 +1,7 @@
 
 #' Calculates surface roughness length z0 from friction velocity using the simple estimate from Charnock, 1955
 #'
-#'@description Calculates surface roughness z0 from friction velocity using the simple estimate from Charnock, 1955: z0 = alpha*ustar^2/g with alpha=0.016 and g=9.81 m/s^2
+#'@description Calculates surface roughness z0 from friction velocity using the simple estimate from Charnock, 1955: z0 = alpha*ustar^2/g with alpha=0.016 and g=9.8062 m/s^2 (see \code{g()})
 #'@param ustar friction velocity [m/s]
 #'
 #'@return surface roughness length [m]
@@ -29,7 +29,7 @@ ustar2z0 = function(ustar) {
 #'@param mode either \code{mode="cartesian"} (default) or \code{mode="lonlat"} depending on whether (x, y) are in cartesian coordinates or representing longitude, latitude 
 #'@param dwd half-width of the upwind sector [deg] around \code{wd} in which grid points are considered, default \code{dwd=15}
 #'
-#'@return Sx (with Sx>0 indicating shelter and Sx<0 exposure)
+#'@return Sx (with Sx>0 indicating shelter and Sx<0 exposure; NA if no grid point lies in the upwind sector)
 #'@export
 #'
 #'
@@ -48,7 +48,9 @@ calc_Sx = function(xi,yi,elevi,x,y,elev,wd,dmax=1000,mode="cartesian",dwd=15) {
     }
     #upwind sector around wd (angular difference wrapped to [-180,180]), excluding the point itself
     cond=(dists<dmax & dists>0 & abs(((angles-wd+180)%%360)-180)<=dwd)
-    Sx=max(atan2(elev[cond]-elevi,dists[cond]),na.rm=TRUE)
+    vals=atan2(elev[cond]-elevi,dists[cond])
+    if (all(is.na(vals))) return(NA_real_)
+    Sx=max(vals,na.rm=TRUE)
     return(Sx)
 }
 
@@ -62,7 +64,7 @@ calc_Sx = function(xi,yi,elevi,x,y,elev,wd,dmax=1000,mode="cartesian",dwd=15) {
 #'@param x x-coordinates (2-dimensional field)
 #'@param y y-coordinates (2-dimensional field)
 #'@param elev elevations (2-dimensional field)
-#'@param dmax maximum fetch distance considered
+#'@param dmax maximum fetch distance considered (same unit as x, y in cartesian mode, [m] in lonlat mode)
 #'@param mode either \code{mode="cartesian"} (default) or \code{mode="lonlat"} depending on whether (x, y) are in cartesian coordinates or representing longitude, latitude 
 #'
 #'@return TPI (with TPI>0 indicating exposure and TPI<0 shelter, i.e. elevation lower than average)
@@ -75,7 +77,7 @@ calc_TPI = function(xi,yi,elevi,x,y,elev,dmax=1000,mode="cartesian") {
     } else if (mode=="lonlat") {
         dists=calc_distance(x,y,xi,yi)
     } else {
-        warning("The mode has to be either cartesian or lonlat.")
+        stop("The mode has to be either cartesian or lonlat.")
     }
     cond=(dists<dmax)
     TPI=elevi-mean(elev[cond],na.rm=T)
@@ -92,7 +94,7 @@ calc_TPI = function(xi,yi,elevi,x,y,elev,dmax=1000,mode="cartesian") {
 #'@param x x-coordinates (2-dimensional field)
 #'@param y y-coordinates (2-dimensional field)
 #'@param elev elevations (2-dimensional field)
-#'@param dmax maximum fetch distance considered
+#'@param dmax maximum fetch distance considered (same unit as x, y in cartesian mode, [m] in lonlat mode)
 #'@param mode either \code{mode="cartesian"} (default) or \code{mode="lonlat"} depending on whether (x, y) are in cartesian coordinates or representing longitude, latitude 
 #'
 #'@return DEV (with DEV>0 indicating exposure and DEV<0 shelter, i.e. elevation lower than average)
@@ -106,7 +108,7 @@ calc_DEV = function(xi,yi,elevi,x,y,elev,dmax=1000,mode="cartesian") {
     } else if (mode=="lonlat") {
         dists=calc_distance(x,y,xi,yi)
     } else {
-        warning("The mode has to be either cartesian or lonlat.")
+        stop("The mode has to be either cartesian or lonlat.")
     }
     cond=(dists<dmax)
     SD=sd(elev[cond],na.rm=T)

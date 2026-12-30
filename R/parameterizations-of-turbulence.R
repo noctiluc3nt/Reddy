@@ -34,7 +34,7 @@ scale_phiw = function(zeta,method="PD1984") {
 #'
 #'@description scaling function Phi_T
 #'@param zeta stability parameter [-]
-#'@param method defining from which paper the scaling function should be used, default \code{method="K1994"} for Katul, 1994, other option \code{method="SC2018"} for Stiperski and Calaf, 2018
+#'@param method defining from which paper the scaling function should be used, default \code{method="SC2018"} for Stiperski and Calaf, 2018, other options \code{method="K1994"} for Katul, 1994 and \code{method="W1971"}
 #'
 #'@return Phi_T
 #'@export
@@ -193,15 +193,15 @@ calc_phix = function(x_sd,x,ustar) {
 #'
 #'@description stability correction function FM -- so far for stable conditions only (Ri > 0)
 #'@param Ri bulk Richardson number [-]
-#'@param method defining from which paper the stability correction function should be used, default \code{method="LTG"} for the ones used in HARMONIE-AROME, other options: \code{method="L1979"} for Louis, 1979, \code{method="LTGrevised"} for Viterbo et al, 1999, \code{method="UKMO"} for UK MetOffice
+#'@param method defining from which paper the stability correction function should be used, default \code{method="LTG"} for the ones used in HARMONIE-AROME, other options: \code{method="L1979"} for Louis, 1979, \code{method="LTGrevised"} for Viterbo et al, 1999, \code{method="UKMO"} for UK MetOffice, \code{method="G1988"} (or \code{"BD"}) for Geleyn, 1988 / Businger-Dyer (1/(1+5 zeta)) and \code{method="D1991"} for Duynkerke, 1991; the G1988/D1991 variants convert Ri to zeta with \code{Ri2zeta()} and are only valid for Ri < 0.2
 #'
-#'@return FM
+#'@return FM, or \code{NULL} with a warning if the method is not available
 #'@export
 #'
 #'@examples
 #'calc_FM(0.1)
 #'calc_FM(0.1,method="L1979")
-#'calc_FM(-0.1,method="UKMO")
+#'calc_FM(0.1,method="UKMO")
 #'
 calc_FM = function(Ri,method="LTG") {
     if (method=="L1979" | method == "Louis1979") { 
@@ -224,11 +224,11 @@ calc_FM = function(Ri,method="LTG") {
     } else if (method == "G1988" | method == "Geleyn1988" | method == "BD") {
         #Geleyn, 1988 / Businger-Dyer relation
         zeta=Ri2zeta(Ri)
-        return(1+5*zeta)
+        return(1/(1+5*zeta))
     } else if (method == "D1991" | method == "Duynkerke1991") {
         #Duynkerke, 1991 -- uses orignally local stability parameter
         zeta=Ri2zeta(Ri)
-        return(1+5*zeta*(1+5/0.8*zeta)^(0.2))
+        return(1/(1+5*zeta*(1+5/0.8*zeta)^(0.2)))
     } else {
         warning("The chosen method to calculate FM is not available.")
     }
@@ -238,7 +238,7 @@ calc_FM = function(Ri,method="LTG") {
 #'
 #'@description stability correction function FH -- so far for stable conditions only (Ri > 0)
 #'@param Ri bulk Richardson number [-]
-#'@param method defining from which paper the stability correction function should be used, default \code{method="LTG"} for the ones used in HARMONIE-AROME, other options: \code{method="L1979"} for Louis, 1979, \code{method="LTGrevised"} for Viterbo et al, 1999, \code{method="UKMO"} for UK MetOffice
+#'@param method defining from which paper the stability correction function should be used, default \code{method="LTG"} for the ones used in HARMONIE-AROME, other options: \code{method="L1979"} for Louis, 1979, \code{method="LTGrevised"} for Viterbo et al, 1999, \code{method="UKMO"} for UK MetOffice, \code{method="G1988"} (or \code{"BD"}) for Geleyn, 1988 / Businger-Dyer (1/(1+5 zeta)) and \code{method="D1991"} for Duynkerke, 1991; the G1988/D1991 variants convert Ri to zeta with \code{Ri2zeta()} and are only valid for Ri < 0.2
 #'
 #'@return FH, or \code{NULL} with a warning if the method is not available
 #'@export
@@ -246,14 +246,14 @@ calc_FM = function(Ri,method="LTG") {
 #'@examples
 #'calc_FH(0.1)
 #'calc_FH(0.1,method="L1979")
-#'calc_FH(-0.1,method="UKMO")
+#'calc_FH(0.1,method="UKMO")
 #'
 calc_FH = function(Ri,method="LTG") {
     if (method=="L1979" | method == "Louis1979") { 
         #Louis, 1979
         #return(ifelse(Ri<0,,1/(1+4.7*Ri)^2))
         return(1/(1+4.7*Ri)^2)
-    } else if (method == "LTG" | method=="LTG1982") {
+    } else if (method == "LTG" | method=="LTG1982" | method =="AROME" | method == "arome") {
         #LTG / HARMONIE-AROME
         #Ch=75*karman()*sqrt(1+z/z0)/(log(1+z/z0))^2 #in the surface layer
         #return(ifelse(Ri<0,1-15*Ri/(1+Ch*sqrt(-Ri)),1/(1+15*Ri*(sqrt(1+5*Ri)))))
@@ -351,9 +351,9 @@ calc_windprofile = function(zs,ustar,z0=0.0001,d=0,zeta=0) {
 #'@description Calculates vertical profile of temperature following Monin-Obukhov similarity theory
 #'@param zs scalar or vector, heights [m] at which the temperature should be calculated 
 #'@param Tstar temperature scale [K], e.g. \code{Tstar = -cov_wT/ustar}
-#'@param z0H surface roughness length for heat [m], default \code{z0=0.0001}
+#'@param z0H surface roughness length for heat [m], default \code{z0H=0.0001}
 #'@param d displacement height [m], optional, default \code{d=0} (i.e. no displacement)
-#'@param zeta stability parameter [-] to correct for stability effects, default \code{zeta=0} (i.e. no stability correction, resulting in classical logarithmic wind profile)
+#'@param zeta stability parameter [-] to correct for stability effects, default \code{zeta=0} (i.e. no stability correction, resulting in a logarithmic temperature profile)
 #'@param T0 reference temperature [K], default \code{T0=273.15}
 #'
 #'@return data frame containing the requested heights \code{zs} and the calculated temperature [K] there
@@ -426,7 +426,7 @@ zeta2Ri = function(zeta) {
 #'
 #'@description converts Ri to zeta using the relation from Holtslag et al, 2014
 #'@param Ri Richardson number [-] (bulk or gradient, see argument \code{gradient_method}) 
-#'@param gradient_method method to calculate vertical gradient, either \code{method="bulk"} for surface to atmosphere or \code{method="gradient"} for two atmospheric levels
+#'@param gradient_method method to calculate vertical gradient, either \code{gradient_method="bulk"} for surface to atmosphere or \code{gradient_method="gradient"} for two atmospheric levels
 #'
 #'@return stability parameter zeta [-]
 #'@export

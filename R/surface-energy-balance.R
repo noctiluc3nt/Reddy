@@ -5,9 +5,9 @@
 #'@param sw_out outgoing shortwave radiation [W/m^2] (as vector of time)
 #'@param lw_in incoming longwave radiation [W/m^2] (as vector of time)
 #'@param lw_out outgoing longwave radiation [W/m^2] (as vector of time)
-#'@param sh sensible heat flux [W/m^2] (as vector of time) -- if measured
-#'@param lh latent heat flux [W/m^2] (as vector of time) -- if measured
-#'@param gh ground heat flux [W/m^2] (as vector of time) -- if measured
+#'@param sh sensible heat flux [W/m^2] (as vector of time, positive upward) -- if measured, otherwise assumed to be 0
+#'@param lh latent heat flux [W/m^2] (as vector of time, positive upward) -- if measured, otherwise assumed to be 0
+#'@param gh ground heat flux [W/m^2] (as vector of time, positive into the ground) -- if measured, otherwise assumed to be 0
 #'@param time_vector times used as x-axis labels (optional)
 #'@param print_fit should the fit summary be printed? default: \code{print_fit=TRUE}
 #'@param ... optional plot parameters

@@ -76,15 +76,15 @@ count_spikes = function(ts,thresholds=c(NA,NA)) {
 
 #' Amplitude resolution
 #'
-#'@description Gives amplitude resolution of time series (i.e. number of different values in time series)
+#'@description Gives amplitude resolution of time series (i.e. number of different non-missing values in time series)
 #'
 #'@param ts time series
 #'
-#'@return number of different values in time series
+#'@return number of different non-missing values in time series (\code{NA} values are not counted)
 #'@export
 #'
 get_amplitude_resolution = function(ts) {  
-    return(length(unique(ts)))
+    return(length(unique(ts[!is.na(ts)])))
 }
 
 #' Linear detrending that keeps the mean
@@ -100,6 +100,7 @@ detrend_keep_mean = function(x) {
     fit=lm(x[ok]~idx[ok])
     return(x-(fit$coefficients[1]+fit$coefficients[2]*idx)+mean(fit$fitted.values))
 }
+
 
 #' Double rotation
 #'
@@ -561,18 +562,18 @@ smaller_than_machine_epsilon = function(vec) {
 
 #' Shifting two timeseries to match maximum cross-correlation
 #'
-#'@description Shifts two timeseries to match their maximum (absolute) cross-correlation (can be used e.g. for lag-time correction). A negative lag means that \code{var1} leads \code{var2} (i.e. \code{var2} is delayed), a positive lag means that \code{var2} leads \code{var1}.
+#'@description Shifts two timeseries to match their maximum (absolute) cross-correlation (can be used e.g. for lag-time correction). A negative lag means that \code{var1} leads \code{var2} (i.e. \code{var2} is delayed), a positive lag means that \code{var2} leads \code{var1}. Only lags with \code{abs(lag) <= maxlag} are considered; if the lengths differ, the shorter series is padded with \code{NA}.
 #'@param var1 vector, first timeseries
 #'@param var2 vector, second timeseries
 #'@param maxlag maximum number of lags to be shifted (number of samples, not time), default \code{maxlag=0} (no shift)
 #'@param plot logical, should the cross-correlation be plotted? default \code{plot = FALSE}
-#'@return a list containing the timeseries \code{var1} and \code{var2} after shifting to the maximum cross-correlation and the lag
+#'@return a list containing the timeseries \code{var1_shifted} and \code{var2_shifted} (both of length \code{n+abs(lag)}, padded with \code{NA}) after shifting to the maximum cross-correlation and the \code{lag} [samples]
 #'@export
 #'
 #'@examples
 #'ts1=runif(10)
 #'ts2=c(1,1,ts1)
-#'shifted=shift2maxccf(ts1,ts2)
+#'shifted=shift2maxccf(ts1,ts2,maxlag=5) #lag = -2 (ts1 leads ts2)
 #'
 shift2maxccf=function(var1,var2,maxlag=0,plot=FALSE) {
 	#equalize lengths of timeseries
@@ -585,8 +586,9 @@ shift2maxccf=function(var1,var2,maxlag=0,plot=FALSE) {
 	}
 	n=max(n1,n2)
 	#calc cross-correlation
-	cc=ccf(var1,var2,plot=FALSE,na.action=na.pass) #NAs are kept in place so that the time alignment of the samples is preserved
-	imax=which.max(abs(cc$acf)) #position of the maximum absolute cross-correlation (positive or negative)
+	cc=ccf(var1,var2,lag.max=min(maxlag,n-1),plot=FALSE,na.action=na.pass) #NAs are kept in place so that the time alignment of the samples is preserved
+	allowed=which(abs(cc$lag)<=maxlag) #only lags up to maxlag are searched (as in the Python version; ccf() alone would stop at 10*log10(n) lags)
+	imax=allowed[which.max(abs(cc$acf[allowed]))] #position of the maximum absolute cross-correlation (positive or negative)
 	maxcc=cc$acf[imax] #respective (signed) cross-correlation
 	lag=cc$lag[imax] #respective time lag
 	if (plot == TRUE) {
@@ -594,12 +596,7 @@ shift2maxccf=function(var1,var2,maxlag=0,plot=FALSE) {
 		points(lag,maxcc,col=2,lwd=2,cex=2)
 		message(paste("lag:",lag," maximum cross-correlation:",maxcc))
 	}
-	if (abs(lag)>maxlag) {
-		message("note: the calculated lag is larger than the given maximum lag for shifting the time series (maxlag).")
-		lag=sign(lag)*maxlag
-	} else {
-        message(paste0("time lag for maximizing cross-correlation: ", lag))
-    }
+	message(paste0("time lag for maximizing cross-correlation: ", lag))
 	#shift timeseries
 	mat=array(NA,dim=c(n+abs(lag),2))
 	if (lag>0) { #positive lag = var2 leads var1

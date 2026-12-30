@@ -6,7 +6,7 @@
 #'@param time_res time resolution of the given timeseries in seconds (e.g., \code{time_res = 0.05} for 20 Hz)
 #'@param plot logical, should the MRD spectrum be plotted? default \code{plot=TRUE}
 #'@param ... arguments passed to plot function
-#'@return MRD in form of data.frame with columns: index, m, scale, time, mean, median, q25, q75
+#'@return MRD in form of data.frame with columns: index (1 = largest scale), m (scale exponent), scale (number of samples 2^m), time [s], mean, median, q25, q75
 #'
 #'@export
 #'
@@ -33,7 +33,6 @@ calc_mrd = function(var1,var2=NULL,time_res=0.05,plot=TRUE,...) {
     mrd_sd=array(NA,dim=M+1)
     #mrd
     ms=M:0
-    seg_mean=as.numeric(lapply(var1,mean,na.rm=TRUE))
     var1=var1-mean(var1,na.rm=TRUE)
     if (!is.null(var2)) var2=var2-mean(var2,na.rm=TRUE)
     for (i in 0:M) {
@@ -70,7 +69,7 @@ calc_mrd = function(var1,var2=NULL,time_res=0.05,plot=TRUE,...) {
 #'
 #'@description Suggested averaging time, i.e. first zero-crossing of MRD
 #'@param mrd_out an object returned from \code{calc_mrd}
-#'@return vector or scalar containing all zero crossing
+#'@return vector containing all zero crossings [s] of the (linearly interpolated) median MRD (empty if none)
 #'@export
 #'
 #'@importFrom rootSolve uniroot.all

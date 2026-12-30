@@ -6,7 +6,7 @@
 #'@param plot should the spectrum be plotted? default \code{plot=TRUE}
 #'@param na.rm should NA values be removed from the timeseries? default \code{na.rm=TRUE}
 #'
-#'@return matrix with two columns: log10 of the (upper) bin edges of the frequency and the binned spectrum
+#'@return matrix with two columns: log10 of the (upper) bin edges of the frequency [log10(1/sample), i.e. cycles per sample, no time resolution is used] and the binned (median) spectrum (periodogram as returned by \code{stats::spectrum})
 #'@export
 #'
 #'@examples
@@ -45,7 +45,7 @@ calc_spectrum = function(ts,nbins=100,plot=TRUE,na.rm=TRUE) {
 #'
 #'@importFrom gsignal dct
 #'
-#'@return binned frequency spectrum from 1D FFT
+#'@return data frame with columns frequency [1/s] and spectrum (amplitude spectrum in units of ts, binned if \code{nbins} is given); note that the FFT amplitudes are normalised by the series length whereas the DCT coefficients are orthonormal (not comparable in magnitude)
 #'@export
 #'
 #'@examples
@@ -96,8 +96,8 @@ calc_spectrum1D = function(ts,tres=0.05,nbins=NULL,method="fft",na.rm=TRUE,plot=
 #'
 #'@description Calculates and plots turbulence spectrum (in space) calculated using FFT or DCT (and optionally bins it)
 #'@param field two-dimensional input field
-#'@param xres spatial resolution in x-direction
-#'@param yres spatial resolution in y-direction, default \code{yres=NULL} meaning that the field is equidistant and \code{yres=xres} is used
+#'@param xres spatial resolution in x-direction [m]
+#'@param yres spatial resolution in y-direction [m], default \code{yres=NULL} meaning that the field is equidistant and \code{yres=xres} is used
 #'@param method method used to calculate the spectrum, can be either FFT (fast Fourier transform) or DCT (discrete cosine transform), default FFT
 #'@param nbins number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. \code{nbins=min(nx,ny)} is used
 #'@param plot should the spectrum be plotted? default \code{plot=TRUE}
@@ -105,7 +105,7 @@ calc_spectrum1D = function(ts,tres=0.05,nbins=NULL,method="fft",na.rm=TRUE,plot=
 #'
 #'@importFrom gsignal dct2 fftshift
 #'
-#'@return binned wavenumber spectrum from 2D FFT or DCT
+#'@return data frame with columns wavenumber [1/m] and spectrum (binned median of the absolute value of the 2D transform)
 #'@export
 #'
 #'@examples
@@ -122,8 +122,8 @@ calc_spectrum2D = function(field,xres=1000,yres=NULL,nbins=NULL,method="fft",plo
     if (is.null(yres)) yres=xres
     #calc 2D spectrum
     if (method=="fft" | method=="FFT") {
-        kx=seq(-nx/2,nx/2-1)/(nx*xres) #fftfreq(nx,xres)
-        ky=seq(-ny/2,ny/2-1)/(ny*yres) #fftfreq(ny,yres)
+        kx=sort(fftfreq(nx,xres)) #fftshift(fftfreq(nx,xres)); (also correct for odd nx)
+        ky=sort(fftfreq(ny,yres))
         k=calc_k2d(kx,ky)
         spec=abs(fft(field)) #fft() automatically calculates 2D fft for 2D input array
         spec=gsignal::fftshift(spec,MARGIN=c(1,2)) #fftshift
@@ -150,20 +150,18 @@ calc_spectrum2D = function(field,xres=1000,yres=NULL,nbins=NULL,method="fft",plo
 #'
 #'@description Returns FFT sampling frequencies (R version of the function fft.fftfreq in numpy)
 #'@param n length
-#'@param res spatial resolution (default: \code{res=1})
+#'@param res resolution (sample spacing, default: \code{res=1})
 #'
-#'@return vector of length n containing FFT frequencies
+#'@return vector of length n containing FFT frequencies [1/res]
 #'@export
 #'
 #'@examples
 #'fftfreq(10)
 #'
 fftfreq=function(n,res=1) {
-    if (n%%2==0) {
-        freq=c(seq(0,(n/2-1)),seq((-n/2),-1))/(res*n)
-    } else {
-        freq=c(seq(0,((n-1)/2)),seq(-(n-1)/2,-1))/(res*n)
-    }
+    npos=(n+1)%/%2 #number of non-negative frequencies
+    nneg=n%/%2 #number of negative frequencies
+    freq=c(seq_len(npos)-1,-rev(seq_len(nneg)))/(res*n)
     return(freq)
 }
 
@@ -173,7 +171,7 @@ fftfreq=function(n,res=1) {
 #'@param kx wavenumber in x-direction
 #'@param ky wavenumber in y-direction
 #'
-#'@return total spatial (horizontal) wavenumber k
+#'@return matrix (length(kx) x length(ky)) with the total spatial (horizontal) wavenumber k
 #'@export
 #'
 #'@examples

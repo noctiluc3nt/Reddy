@@ -6,18 +6,20 @@
 #'@return vector or array hourly deaccumulated (same dimension as input)
 #'@export
 #'
+#'@details the first time step is not deaccumulated, only multiplied by \code{factor}
+#'
 deaccumulate1h=function(dat,factor=-1/3600) {
 	if (is.vector(dat)) {
 		n=length(dat)
 		out=dat
-    	for (i in 2:n) {
+    	for (i in seq_len(n-1)+1) {
         	out[i]=dat[i]-dat[i-1] #deaccumulate hourly
     	}
 	} else {
 		dims=dim(dat)
 		n=dims[3]
 		out=dat
-   		for (i in 2:n) {
+   		for (i in seq_len(n-1)+1) {
         	out[,,i]=dat[,,i]-dat[,,i-1] #deaccumulate hourly
     	}
 	}
@@ -78,7 +80,7 @@ df_dx=function(fld,xres=1) {
     df_dx=array(NA,dim=c(nx,ny)) 
     df_dx[1,]=(fld[2,]-fld[1,])/xres #left boundary
     df_dx[nx,]=(fld[nx,]-fld[nx-1,])/xres #right boundary
-    for (i in 2:(nx-1)) {
+    for (i in seq_len(nx-2)+1) {
         df_dx[i,]=(fld[i+1,]-fld[i-1,])/(2*xres) #interior
     }
     return(df_dx)
@@ -103,7 +105,7 @@ df_dy=function(fld,yres=1) {
     df_dy=array(NA,dim=c(nx,ny)) 
     df_dy[,1]=(fld[,2]-fld[,1])/yres #lower boundary
     df_dy[,ny]=(fld[,ny]-fld[,ny-1])/yres #upper boundary
-    for (i in 2:(ny-1)) {
+    for (i in seq_len(ny-2)+1) {
         df_dy[,i]=(fld[,i+1]-fld[,i-1])/(2*yres) #interior
     }
     return(df_dy)
@@ -112,7 +114,7 @@ df_dy=function(fld,yres=1) {
 #################### distance ######################################
 #' Calculates distance between two points on a sphere given in (lon, lat)-coordinates
 #'
-#'@description Calculates distance between two (lon, lat)-points on a sphere
+#'@description Calculates distance between two (lon, lat)-points on a sphere (haversine formula, sphere radius \code{R_earth()}, i.e. the equatorial radius)
 #'@param lon1 longitude location 1 [deg]
 #'@param lat1 latitude location 1 [deg]
 #'@param lon2 longitude location 2 [deg]
@@ -137,7 +139,7 @@ calc_distance=function(lon1,lat1,lon2,lat2) {
 
 #' Find closest grid point
 #'
-#'@description Finds the closest grid point from a given point (lon_loc, lat_loc) to a given grid (lons,lats) 
+#'@description Finds the closest grid point from a given point (lon_loc, lat_loc) to a given grid (lons,lats) based on the Euclidean distance in degrees (cos(lat) is not considered)
 #'@param lons longitudes of a grid (vector or matrix) [deg]
 #'@param lats latitudes of a grid (vector or matrix) [deg]
 #'@param lon_loc longitude of the location [deg]

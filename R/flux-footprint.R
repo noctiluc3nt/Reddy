@@ -3,17 +3,17 @@
 #'@description Calculates the Flux-Footprint Parametrization (FFP) according to Kljun et al., 2015
 #'@param zm measurement height [m] (effective height above displacement height)
 #'@param ws_mean mean horizontal wind speed [m/s] (alternatively you can also use \code{z0})
-#'@param wd_mean mean wind direction [deg] (used to rotate flux footprint, optional)
+#'@param wd_mean mean wind direction [deg] (meteorological convention: direction the wind comes from, clockwise from north; x=east, y=north; used to rotate flux footprint, optional). The footprint then extends from the station towards the bearing \code{wd_mean} (unrotated, i.e. along +x, if not given)
 #'@param L Obukhov length [m]
 #'@param v_sd standard deviation of crosswind [m/s]
 #'@param ustar friction velocity [m/s]
-#'@param z0 roughness length [m] (either \code{ws_mean} or \code{z0} have to be given)
+#'@param z0 roughness length [m] (either \code{ws_mean} or \code{z0} have to be given; if both are given \code{ws_mean} is used)
 #'@param blh boundary-layer height [m]
 #'@param contours which contour lines should be calculated? default: \code{contours=seq(0.9,0.1,-0.1)}
-#'@param nres number of grid cells used to discretize the flux footprint (integer, default: \code{nres=1000})
+#'@param nres number of grid cells used to discretize the flux footprint (integer, default: \code{nres=1000}); the grid spacing follows from the scaling and is not 1 m in general
 #'@param plot logical, should the flux footprint be plotted? default \code{plot=TRUE}
 #'
-#'@return list containing all relevant flux footprint information
+#'@return list containing all relevant flux footprint information: \code{x}, \code{y} [m] (distance from the station, x=east, y=north), \code{f2d} [1/m^2] (matrix, \code{f2d[i,j]} belongs to \code{(x[i],y[j])}, integrates to 1), \code{xcontour}, \code{ycontour} [m] (list, one vector per contour level; several pieces are separated by NA), \code{contour_levels}, \code{crosswind_integrated} [1/m] (unrotated, as function of \code{x}) and \code{xmax} [m] (analytical peak location of the unrotated crosswind-integrated footprint)
 #'@export
 #'
 #'@importFrom omnibus rotateMatrix
@@ -132,7 +132,7 @@ calc_flux_footprint_Kljun2015 = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar,z
     ffp$xmax=xmax #x[which(crosswind_integrated==max(crosswind_integrated,na.rm=TRUE))] #use analytical xmax instead of numerical
     tryCatch({
         if (plot==TRUE) plot_flux_footprint(ffp)
-    }, warning = function(w) {
+    }, error = function(w) {
         message("An error occurred when plotting the flux footprint.")
     })
     return(ffp)
@@ -144,17 +144,17 @@ calc_flux_footprint_Kljun2015 = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar,z
 #'@description Calculates the Flux-Footprint Parametrization (FFP) according to Kormann and Meixner, 2001
 #'@param zm measurement height [m]
 #'@param ws_mean mean horizontal wind speed [m/s] (alternatively you can also use \code{z0})
-#'@param wd_mean mean wind direction [deg] (used to rotate flux footprint, optional)
+#'@param wd_mean mean wind direction [deg] (meteorological convention: direction the wind comes from, clockwise from north; x=east, y=north; used to rotate flux footprint, optional). The footprint then extends from the station towards the bearing \code{wd_mean} (default: along +x, i.e. like \code{wd_mean=90})
 #'@param L Obukhov length [m]
 #'@param v_sd standard deviation of crosswind [m/s]
 #'@param ustar friction velocity [m/s]
-#'@param z0 roughness length [m] (either \code{ws_mean} or \code{z0} have to be given)
+#'@param z0 roughness length [m] (either \code{ws_mean} or \code{z0} have to be given; if both are given \code{ws_mean} is used)
 #'@param contours which contour lines should be calculated? default: \code{contours=seq(0.9,0.1,-0.1)}
 #'@param nres number of grid cells used to discretize the flux footprint (integer, default: \code{nres=1000} to get a domain ranging from -500 to 500)
-#'@param dx resolution (default: \code{dx=1})
+#'@param dx resolution [m] (default: \code{dx=1})
 #'@param plot logical, should the flux footprint be plotted? default \code{plot=TRUE}
 #'
-#'@return list containing all relevant flux footprint information
+#'@return list containing all relevant flux footprint information: \code{x}, \code{y} [m] (distance from the station, x=east, y=north), \code{f2d} [1/m^2] (matrix, \code{f2d[i,j]} belongs to \code{(x[i],y[j])}, integrates to 1), \code{xcontour}, \code{ycontour} [m], \code{contour_levels}, \code{crosswind_integrated} [1/m] (unrotated) and \code{xmax} [m] (location of the maximum of the crosswind-integrated footprint)
 #'@export
 #'
 #'@examples
@@ -165,13 +165,14 @@ calc_flux_footprint_Kljun2015 = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar,z
 #'ffp=calc_flux_footprint_KM2001(zm=20,ws_mean=2,wd_mean=80,L=-1.5,
 #'      v_sd=0.6,ustar=0.4,z0=0.1,contours=0.8)
 #'
-calc_flux_footprint_KM2001 = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar,z0,contours=seq(0.9,0.1,-0.1),nres=1000,dx=1,plot=TRUE) {
+calc_flux_footprint_KM2001 = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar,z0=NA,contours=seq(0.9,0.1,-0.1),nres=1000,dx=1,plot=TRUE) {
     #print("Given parameters for flux footprint calculation:")
     #print(list(zm = zm,ws_mean = ws_mean,wd_mean = wd_mean,L = L,v_sd = v_sd,ustar = ustar,z0 = z0,contours = contours,nres = nres,dx = dx, plot = plot))
     #print("----------------------------\n")
     #if (zm<=0 || ustar<=0 || v_sd<=0) {
     #    stop("Check input parameters: `zm, ustar, v_sd` have all to be positive.")
     #}
+    if (is.na(ws_mean) && is.na(z0)) stop("You have to know either ws_mean or z0.")
     #init + create domain
     if (nres%%2 != 0) {
         nres=nres+1
@@ -230,9 +231,9 @@ calc_flux_footprint_KM2001 = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar,z0,c
     E=(r-m)/r #A13
     #crosswind-integrated flux footprint (unrotated)
     h0=D*x2d^E
-    crosswind_integrated=apply(1/(sqrt(2*pi)*h0)*exp(-y2d^2/(2*h0^2))*C*x2d^(-A)*exp(-B/x2d),2,mean,na.rm=TRUE)
+    crosswind_integrated=apply(1/(sqrt(2*pi)*h0)*exp(-y2d^2/(2*h0^2))*C*x2d^(-A)*exp(-B/x2d),2,sum,na.rm=TRUE)*dx #integral over y [1/m] (was: mean over y)
     #wind direction
-    wd=ifelse(!is.na(wd_mean),wd_mean,0) #(wd_mean-90)%%360 #ifelse(wd<180,wd+180,wd-180)
+    wd=ifelse(!is.na(wd_mean),wd_mean,90) #default 90: footprint along +x as in Kljun2015 (was 0, i.e. along +y)
     x_tmp=x2d*cos(wd*pi/180)+y2d*sin(wd*pi/180)
     y_tmp=-x2d*sin(wd*pi/180)+y2d*cos(wd*pi/180)
     x_mask=(x_tmp>0)
@@ -274,12 +275,12 @@ calc_flux_footprint_KM2001 = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar,z0,c
 #'@param x x-coordinate (vector)
 #'@param y y-coordinate (vector)
 #'@param fmat 2D flux footprint (matrix/array with the dimensions matching nx x ny) 
-#'@param contours which contours? default \code{contours=seq(0,0.9,0.1)}
+#'@param contours which contours (fractions of the total footprint)? default \code{contours=seq(0.9,0.1,-0.1)}. The contour level of fraction p is the footprint value for which the cumulative sum of the sorted footprint (times cell area) is closest to p
 #' 
-#'@return list with x- and y-coordinates of the contours
+#'@return list with \code{xcont}, \code{ycont} (lists with the x- and y-coordinates of the contours, one vector per level, several pieces separated by NA) and \code{contour_levels}
 #'@export
 #' 
-get_contours_from_f2d=function(x,y,fmat,contours=seq(0,0.9,0.1)) {
+get_contours_from_f2d=function(x,y,fmat,contours=seq(0.9,0.1,-0.1)) {
     #footprint contours
     nc=length(contours)
     fsort=rev(sort(c(fmat)))
@@ -294,8 +295,9 @@ get_contours_from_f2d=function(x,y,fmat,contours=seq(0,0.9,0.1)) {
         ind=which.min(fdiff)
         fr=fsort[ind]
         cont=contourLines(x,y,fmat,levels=fr)
-        xcont[[i]]=cont[[1]]$x
-        ycont[[i]]=cont[[1]]$y
+        #all pieces of the contour, separated by NA (was: only the first piece)
+        xcont[[i]]=head(unlist(lapply(cont,function(p) c(p$x,NA))),-1)
+        ycont[[i]]=head(unlist(lapply(cont,function(p) c(p$y,NA))),-1)
     }
     return(list("xcont"=xcont,"ycont"=ycont,"contour_levels"=contours))
 }
@@ -306,15 +308,16 @@ get_contours_from_f2d=function(x,y,fmat,contours=seq(0,0.9,0.1)) {
 #'@description Calculates flux footprint area
 #'@param fmat 2D flux footprint (matrix/array from one of the \code{calc_flux_footprint()} functions) 
 #'@param alpha threshold for area calculation, default \code{alpha=0.8} for taking the 80 percent contour line as boundary for flux footprint area
-#'@param dx x-resolution [m]
+#'@param dx x-resolution [m] (grid spacing of \code{fmat}; the Kljun2015 grid is not 1 m, use e.g. \code{median(diff(ffp$x))})
 #'@param dy y-resolution [m]
 #' 
-#'@return flux footprint area [m^2]
+#'@return flux footprint area [m^2] (NA if \code{alpha} is not reached); NA values of \code{fmat} are treated as 0
 #'@export
 #'
 get_ffp_area=function(fmat,alpha=0.8,dx=1,dy=1) {
     gridcell_area=dx*dy
     vals=as.vector(fmat)
+    vals[is.na(vals)]=0 #NA carries no flux
     order_idx=order(vals,decreasing=T)
     vals_sorted=vals[order_idx]
     f_norm=vals_sorted/sum(vals_sorted*gridcell_area)
@@ -328,12 +331,12 @@ get_ffp_area=function(fmat,alpha=0.8,dx=1,dy=1) {
 #'
 #'@description Plots Flux-Footprint Parametrization (FFP)
 #'@param ffp an object returned from \code{calc_flux_footprint_[method]}
-#'@param levels levels used for filled contour plot of footprint, default \code{levels=c(0,10^seq(-6,-3,0.1))}
+#'@param levels currently not used (kept for compatibility)
 #'@param mode can be either \code{mode="distance"} for plotting footprint relative to station location in cartesian coordinates or \code{mode="lonlat"} for plotting in (lon,lat)-coordinates
 #'@param version plot 2d or 1d flux footprint? default \code{version="2d"}
-#'@param xlim range of x-axis in plot
-#'@param ylim range of y-axis in plot
-#'@param ... parameters passed to image.plot function 
+#'@param xlim range of x-axis in plot (default for the 2d distance plot: c(-200,200))
+#'@param ylim range of y-axis in plot (default for the 2d distance plot: c(-200,200))
+#'@param ... parameters passed to \code{plot} (1d version only)
 #'
 #'@return no return
 #'@importFrom grDevices colorRampPalette contourLines rgb
@@ -405,10 +408,10 @@ plot_flux_footprint = function(ffp,levels=c(0,10^seq(-6,-3,0.1)),mode="distance"
 #'
 #'@description Transform flux footprint from (x,y)-coordinates to (lon,lat)-coordinates through given station location (geo-reference)
 #'@param ffp ffp object returned by \code{calc_flux_footprint_[method]}
-#'@param lon_station lon of station location
-#'@param lat_station lat of station location
+#'@param lon_station lon of station location [deg]
+#'@param lat_station lat of station location [deg]
 #'
-#'@return ffp object which contains ffp also in lon-lat coordinates (with extension _earth)
+#'@return ffp object which contains ffp also in lon-lat coordinates [deg] (with extension _earth: \code{x_earth}, \code{y_earth}, \code{xcontour_earth}, \code{ycontour_earth}). The x-/y-distances [m] (x=east, y=north) are converted on a sphere with radius \code{R_earth()}
 #'@export
 #'
 #'@examples
@@ -437,21 +440,21 @@ locate_flux_footprint = function(ffp,lon_station,lat_station) {
 #'
 #'@description Calculates the climatology of the Flux-Footprint Parametrization (FFP), i.e. the average of the footprints of all records, according to Kljun et al., 2015 or Kormann and Meixner, 2001
 #'@param zm measurement height [m]
-#'@param ws_mean mean horizontal wind speed [m/s], timeseries (alternatively you can also use \code{z0})
-#'@param wd_mean mean wind direction [deg], timeseries (used to rotate flux footprint, optional)
+#'@param ws_mean mean horizontal wind speed [m/s], timeseries (alternatively you can also use \code{z0}); scalars are recycled
+#'@param wd_mean mean wind direction [deg] (meteorological convention, see \code{calc_flux_footprint_Kljun2015}), timeseries (used to rotate flux footprint, optional)
 #'@param blh boundary-layer height [m]
 #'@param L Obukhov length [m]
 #'@param v_sd standard deviation of crosswind [m/s]
 #'@param ustar friction velocity [m/s]
 #'@param z0 roughness length [m] (either \code{ws_mean} or \code{z0} have to be given)
 #'@param contours which contour lines should be calculated? default: \code{contours=seq(0.9,0.1,-0.1)}
-#'@param nres resolution (scalar) (default: \code{nres=1000})
-#'@param dx horizontal resolution [m] (dx = dy)
+#'@param nres number of grid cells (scalar, even) of the common grid (default: \code{nres=1000}); the grid ranges from \code{-nres/2*dx} to \code{nres/2*dx}
+#'@param dx horizontal resolution [m] (dx = dy) of the common grid (default: \code{dx=1})
 #'@param method method used to calculate FFP: can be either \code{method="Kljun2015"} (default) or \code{method="KM2001"}
 #'@param plot logical, should the flux footprint be plotted? default \code{plot=TRUE}
-#'@param ... parameters passed to image.plot function
+#'@param ... parameters passed to \code{plot_flux_footprint}
 #'
-#'@return list containing all relevant flux footprint information
+#'@return list containing the flux footprint climatology: \code{x}, \code{y} [m], \code{f2d} [1/m^2] (mean of the normalized record footprints, \code{f2d[i,j]} belongs to \code{(x[i],y[j])}), \code{xcontour}, \code{ycontour}, \code{contour_levels}
 #'@export
 #'
 #'@examples
@@ -467,6 +470,13 @@ calc_flux_footprint_climatology = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar
     n=length(ustar) #number of records (ws_mean may be NA when z0 is used)
     ffp_clim=array(0,dim=c(nres+1,nres+1))
     ncount=0
+    #recycle scalar inputs to all records
+    ws_mean=rep_len(ws_mean,n)
+    wd_mean=rep_len(wd_mean,n)
+    L=rep_len(L,n)
+    v_sd=rep_len(v_sd,n)
+    z0=rep_len(z0,n)
+    blh=rep_len(blh,n)
     #for Kljun2015: define common grid first, as grid is adapted to wind speed, stability etc.
     xcommon=seq(-nres/2*dx,nres/2*dx,dx) #symmetric for x and y
     for (i in 1:n) {
@@ -490,9 +500,10 @@ calc_flux_footprint_climatology = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar
                 f2d_tmp=ffp_tmp$f2d
                 f2d_tmp[which(is.na(f2d_tmp),arr.ind=TRUE)]=0
             } else {
-                warning("The requested flux footprint calculation method is not implemented: method has to be either Kljun2015 or KM2001.")
+                stop("The requested flux footprint calculation method is not implemented: method has to be either Kljun2015 or KM2001.")
             }
             f2d_tmp=f2d_tmp/(sum(f2d_tmp,na.rm=TRUE)*dx^2)
+            if (!all(is.finite(f2d_tmp))) stop("footprint of the record is not finite")
             ffp_clim=ffp_clim+f2d_tmp
             ncount=ncount+1
         },

@@ -123,7 +123,7 @@ EC_processing_realtime = function(u,v,w,temp,h2o=NULL,co2=NULL,ch4=NULL,
     meas_time=ndata*time_resolution #total measurement time [s]
     nint=meas_time/(time_averaging*60) #number of output values
     if (nint<1) stop("The measurement time is too short for the desired averaging time -- check time resolution and desired averaging time.")
-    nint=floor(nint) #only complete averaging intervals are processed
+    nint=floor(nint+1e-9) #only complete averaging intervals are processed
     lint=round(max(time_averaging)*60/(time_resolution)) #length of averaging interval, i.e. number of measurements to be averaged
     if (is.null(nsub_stationarity)) nsub_stationarity=lint%/%6
     interval_index=function(i) ((i-1)*lint+1):(i*lint)
@@ -277,7 +277,7 @@ EC_processing_realtime = function(u,v,w,temp,h2o=NULL,co2=NULL,ch4=NULL,
             cat("\n... store output as .rds file ...")
             saveRDS(out,file=filename)
         #} else if (format_out=="nc" | format_out=="netcdf") {
-        #   #see separate function in data_handling directory: the storage as netcdf is not available here, since installing the ncdf4 package occasionally causes problems
+        #   #see separate function in data_handling directory: the storage as netcdf is not available here, since installing the ncdf4 package sometimes causes problems, but the respective function ECprocessing_nc can be found in the directory data_handling
         } else {
             warning("You chose an output format that is not available by default in this function. But you can store the returned data frame in the desired format yourself.")
         }
@@ -323,16 +323,16 @@ EC_processing_realtime = function(u,v,w,temp,h2o=NULL,co2=NULL,ch4=NULL,
 #'@param despike_v vector containing 5 elements: lower and upper bound, MAD factor, threshold skewness, threshold kurtosis. Details see \code{?despiking}. Default \code{despike_v=c(-15,15,10,2,8)}
 #'@param despike_w vector containing 5 elements: lower and upper bound, MAD factor, threshold skewness, threshold kurtosis. Details see \code{?despiking}. Default \code{despike_w=c(-4,4,10,2,8)}
 #'@param despike_temp vector containing 5 elements: lower and upper bound, MAD factor, threshold skewness, threshold kurtosis. Details see \code{?despiking}. Default \code{despike_temp=c(230,300,10,2,8)}
-#'@param despike_h2o as above for H2O [mmol/mol]. Default \code{despike_h2o=c(0,70,10,2,8)}
-#'@param despike_co2 as above for CO2 [umol/mol]. Default \code{despike_co2=c(300,600,10,4,10)}
-#'@param despike_ch4 as above for CH4 [mg/m^3]. Default \code{despike_ch4=c(0,12,10,2,8)}
+#'@param despike_h2o as above for H2O [mmol/mol]. Default \code{despike_h2o=c(0,70,10,2,8)}, \code{NULL} for no despiking
+#'@param despike_co2 as above for CO2 [umol/mol]. Default \code{despike_co2=c(300,600,10,4,10)}, \code{NULL} for no despiking
+#'@param despike_ch4 as above for CH4 [mg/m^3]. Default \code{despike_ch4=c(0,12,10,2,8)}, \code{NULL} for no despiking
 #'@param do_double_rotation logical, should the wind data be double rotated? default \code{TRUE}
 #'@param do_planar_fit logical, should the data be rotated with planar fit? default \code{FALSE} (either double rotation or planar fit can be \code{TRUE})
 #'@param do_detrending logical, should the data be linearly detrended (mean is kept)? default \code{FALSE}
 #'
 #'@importFrom pracma detrend
 #'
-#'@return quality checked data in the same dimensions as the input variables
+#'@return list with the quality checked time series \code{u, v, w, Ts} (and \code{h2o, co2, ch4} if given), each of the same length as the input
 #'@export
 #'
 #'
