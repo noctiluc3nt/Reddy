@@ -31,8 +31,8 @@ calc_ogive=function(mrd,plot=TRUE,...) {
     if (plot==TRUE) {
         tryCatch({
             plot_ogive(ogive,...)
-        }, warning=function(e){
-            message("An error occurred when plotting the ogive.")
+        }, warning=function(w){
+            message("A warning occurred when plotting the ogive.")
         })
     }
     return(ogive)
@@ -79,7 +79,7 @@ plot_ogive=function(ogive,xlab=NULL,ylab=NULL,ylim=NULL,...) {
 
 #' Fits sigmoid curve to ogive
 #'
-#'@description Fits a sigmoid curve of the form L/(1+exp(-k*(x-x0)) (with: L: upper asymptote, k: slope, x0: midpoint) to an ogive
+#'@description Fits a sigmoid curve of the form L2+(L1-L2)/(1+exp(-k*(x-x0))) (with: L1: upper asymptote, L2: lower asymptote, k: slope, x0: midpoint) to an ogive
 #'@param x x-values (time-axis) or directly an ogive from \code{calc_ogive}
 #'@param y y-values (ogive) (if x is a vector)
 #'@return fit of sigmoid curve (\code{nls}-object)

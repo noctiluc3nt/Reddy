@@ -59,7 +59,7 @@ scale_phiT = function(zeta,method="SC2018") {
 #'@return Phi_C
 #'@export
 #'
-scale_phic = function(zeta,C=0.09,method="K1994") {
+scale_phic = function(zeta,C=0.95,method="K1994") {
     if (method=="") {
         return(ifelse(zeta<=0,(1-16*zeta)^(-1/3),1+5*zeta))
     } else if (method=="K1994") {
@@ -96,7 +96,7 @@ scale_phim = function(zeta,method="ecmwf") {
 #'
 #'@description scaling function Phi_h
 #'@param zeta stability parameter [-]
-#'@param method defining from which paper the scaling function should be used, default \code{method="ecmwf"} for for the ones used in ECMWF-IFS, other options: \code{method="B1971"} for Businger et al., 1971, and \code{DH1970} for Dyer and Hicks, 1970
+#'@param method defining from which paper the scaling function should be used, default \code{method="ecmwf"} for the ones used in ECMWF-IFS, other options: \code{method="B1971"} for Businger et al., 1971, and \code{DH1970} for Dyer and Hicks, 1970
 #'
 #'@return Phi_h
 #'@export
@@ -155,7 +155,7 @@ calc_phim = function(U1,U2,ustar,zm,dz) {
 calc_phih = function(T1,T2,cov_wT,ustar,zm,dz) {
     tstar=-calc_xstar(cov_wT,ustar)
 	dTbar_dz=(T2-T1)/dz
-	phi=karman()*zm*abs(dTbar_dz)/tstar
+	phi=karman()*zm*dTbar_dz/tstar #no abs(): the sign of the gradient is needed (Phi_h<0 would indicate inconsistent flux and gradient)
 	return(phi)
 }
 
@@ -236,11 +236,11 @@ calc_FM = function(Ri,method="LTG") {
 
 #' Stability correction function for heat (FH), used for calculating heat diffusivity
 #'
-#'@description stability correction function FM -- so far for stable conditions only (Ri > 0)
+#'@description stability correction function FH -- so far for stable conditions only (Ri > 0)
 #'@param Ri bulk Richardson number [-]
 #'@param method defining from which paper the stability correction function should be used, default \code{method="LTG"} for the ones used in HARMONIE-AROME, other options: \code{method="L1979"} for Louis, 1979, \code{method="LTGrevised"} for Viterbo et al, 1999, \code{method="UKMO"} for UK MetOffice
 #'
-#'@return FH
+#'@return FH, or \code{NULL} with a warning if the method is not available
 #'@export
 #'
 #'@examples
@@ -275,7 +275,7 @@ calc_FH = function(Ri,method="LTG") {
         zeta=Ri2zeta(Ri)
         return(1/(1+5*zeta*(1+5/0.8*zeta)^(0.2)))
     } else {
-        warning("The chosen method to calculate FM is not available.")
+        warning("The chosen method to calculate FH is not available.")
     }
 }
 
@@ -315,15 +315,15 @@ calc_CM = function(Ri,z=10,z0=0.001,method="LTG") {
 #'calc_CH(0.1)
 #'
 calc_CH = function(Ri,z=10,z0=0.001,z0H=NULL,method="LTG") {
-    z0=ifelse(!is.null(z0H),z0H,z0/10) #overwrite z0 by z0H for calculation 
-    CN=(karman()/log(z/z0)) #diffusivity under neutral conditions
+    if (is.null(z0H)) z0H=z0/10 #z0H used instead of z0 for the calculation (if/else keeps vector input)
+    CN=(karman()/log(z/z0H)) #diffusivity under neutral conditions
     return(calc_FH(Ri,method=method)*CN)
 }
 
 #' Wind profile from Monin-Obukhov similarity theory
 #'
 #'@description Calculates vertical profile of horizontal wind speed following Monin-Obukhov similarity theory
-#'@param zs scalar or vector, heights [m] at which the horizontal wind speed should be calculate 
+#'@param zs scalar or vector, heights [m] at which the horizontal wind speed should be calculated 
 #'@param ustar friction velocity [m/s]
 #'@param z0 surface roughness length [m], default \code{z0=0.0001} (note: it could be an option to calculate z0 from ustar with \code{ustar2z0()})
 #'@param d displacement height [m], optional, default \code{d=0} (i.e. no displacement)
@@ -341,15 +341,15 @@ calc_CH = function(Ri,z=10,z0=0.001,z0H=NULL,method="LTG") {
 #'
 calc_windprofile = function(zs,ustar,z0=0.0001,d=0,zeta=0) {
     zs=c(zs)
-    Psi=-5.3*zeta #integral form of Phim folowing BD relation
+    Psi=-5.3*zeta #integral form of Phim following BD relation
     uz=ustar/karman()*(log((zs-d)/z0)-Psi)
 	return(data.frame("height"=zs,"windspeed"=uz))
 }
 
 #' Temperature profile from Monin-Obukhov similarity theory
 #'
-#'@description Calculates vertical profile of horizontal wind speed following Monin-Obukhov similarity theory
-#'@param zs scalar or vector, heights [m] at which the horizontal wind speed should be calculate 
+#'@description Calculates vertical profile of temperature following Monin-Obukhov similarity theory
+#'@param zs scalar or vector, heights [m] at which the temperature should be calculated 
 #'@param Tstar temperature scale [K], e.g. \code{Tstar = -cov_wT/ustar}
 #'@param z0H surface roughness length for heat [m], default \code{z0=0.0001}
 #'@param d displacement height [m], optional, default \code{d=0} (i.e. no displacement)
@@ -368,7 +368,7 @@ calc_windprofile = function(zs,ustar,z0=0.0001,d=0,zeta=0) {
 #'
 calc_tempprofile = function(zs,Tstar,z0H=0.0001,d=0,zeta=0,T0=273.15) {
     zs=c(zs)
-    Psi=-8/0.95*zeta #integral form of Phim folowing BD relation
+    Psi=-8/0.95*zeta #integral form of Phih following BD relation
     Tz=T0+Tstar/karman()*(log((zs-d)/z0H)-Psi)
 	return(data.frame("height"=zs,"temperature"=Tz))
 }
@@ -417,7 +417,9 @@ calc_T2m_diagnostic = function(z=2,za=10,Ta,Ts,Ri,z0,z0H=NULL,method="LTG") {
 #'Ri_transformed=zeta2Ri(0.1)
 #'
 zeta2Ri = function(zeta) {
-    return(0.74*zeta*sqrt(1-15*zeta)/sqrt(1-9*zeta))
+    zn=pmin(zeta,0) #avoids NaN warnings in the branch that is not used
+    zp=pmax(zeta,0)
+    return(ifelse(zeta<=0,0.74*zeta*sqrt(1-15*zn)/sqrt(1-9*zn),zeta*(0.74+4.7*zp)/(1+4.7*zp)^2)) #unstable: Phi_h/Phi_m^2 * zeta; stable (B1971): analogous with Phi_h = 0.74+4.7*zeta, Phi_m = 1+4.7*zeta
 }
 
 #' Converts Richardson number Ri to stability parameter zeta using the relation from Holtslag et al, 2014

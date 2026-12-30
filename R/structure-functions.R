@@ -1,8 +1,8 @@
 #' Structure functions
 #'
-#'@description Calculates the structure function of given timeseries and given order, S := < (ts[t+dt], ts[t])^order >
+#'@description Calculates the structure function of given timeseries and given order, S := < |ts[t+dt] - ts[t]|^order > (dt = one time step)
 #'@param ts timeseries
-#'@param order order of the structure function, typically d = 2, 3, 4
+#'@param order order of the structure function, typically order = 2, 3, 4
 #'@return structure function
 #'@export
 #'

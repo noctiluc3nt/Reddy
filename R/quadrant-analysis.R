@@ -1,6 +1,13 @@
+#internal helper: covariance of pairwise complete observations (NA if there are no complete pairs, e.g. for large hole sizes)
+cov_pairwise=function(x,y) {
+    if (sum(!is.na(x) & !is.na(y))==0) return(NA)
+    return(cov(x,y,use="pairwise.complete.obs"))
+}
+
+
 #' Calculating Coherent Structures following Quadrant Analysis
 #'
-#'@description Calculates occurrence fraction and strength of the four quadrants in the framework of quadrant analysis
+#'@description Calculates occurrence (number of records) and strength of the four quadrants in the framework of quadrant analysis
 #'@param xval values of x variable (vector)
 #'@param yval values of y variable (vector)
 #'@param do_normalization should the values be normalized? i.e. \code{(x-mean(x))/sd(x)}, default: \code{do_normalization=TRUE}
@@ -9,7 +16,7 @@
 #'@param plot logical, should the quadrant analysis be plotted? default \code{plot=TRUE}
 #'@param ... arguments passed to \code{plot_quadrant_analysis}
 #'
-#'@return list containing occurrence fraction and strength (calculated based on product and covariance) for all four quadrants (mathematical orientation) as well as the therefrom derived measures exuberance and organization ratio, i.e. the ratio of the strength (or occurrence frequency, respectively) of disorganized to organized structures
+#'@return list containing occurrence (number of records) and strength (calculated based on product and covariance) for all four quadrants (mathematical orientation) as well as the therefrom derived measures exuberance and organization ratio, i.e. the ratio of the strength (or occurrence frequency, respectively) of disorganized to organized structures
 #'@export
 #'
 #'@examples
@@ -38,22 +45,22 @@ calc_quadrant_analysis=function(xval,yval,do_normalization=TRUE,hole_sizes=seq(0
         #is.q1 = (xval>(hole_sizes[i]/xval) & yval>(-hole_sizes[i]/yval))
         occurrence[1,i] = sum(is.q1,na.rm=TRUE)
         product[1,i] = mean(xval[is.q1] * yval[is.q1],na.rm=TRUE)
-        covariance[1,i] = cov(xval[is.q1],yval[is.q1])
+        covariance[1,i] = cov_pairwise(xval[is.q1],yval[is.q1])
         #q2
         #is.q2 = (xval<(-hole_sizes[i]/xval) & yval>(-hole_sizes[i]/xval))
         occurrence[2,i] = sum(is.q2,na.rm=TRUE)
         product[2,i] = mean(xval[is.q2] * yval[is.q2],na.rm=TRUE)
-        covariance[2,i] = cov(xval[is.q2],yval[is.q2])
+        covariance[2,i] = cov_pairwise(xval[is.q2],yval[is.q2])
         #q3
         #is.q3 = (xval<(hole_sizes[i]/xval) & yval<(hole_sizes[i]/yval))
         occurrence[3,i] = sum(is.q3,na.rm=TRUE)
         product[3,i] = mean(xval[is.q3] * yval[is.q3],na.rm=TRUE)
-        covariance[3,i] = cov(xval[is.q3],yval[is.q3])
+        covariance[3,i] = cov_pairwise(xval[is.q3],yval[is.q3])
         #q4
         #is.q4 = (xval>(-hole_sizes[i]/xval) & yval<(-hole_sizes[i]/xval))
         occurrence[4,i] = sum(is.q4,na.rm=TRUE)
         product[4,i] = mean(xval[is.q4] * yval[is.q4],na.rm=TRUE)
-        covariance[4,i] = cov(xval[is.q4],yval[is.q4])
+        covariance[4,i] = cov_pairwise(xval[is.q4],yval[is.q4])
     }
     #exuberance and organization ratio
     if (orient == "-") {
@@ -87,7 +94,7 @@ calc_quadrant_analysis=function(xval,yval,do_normalization=TRUE,hole_sizes=seq(0
 #'@param xval values of x variable (vector)
 #'@param yval values of y variable (vector)
 #'@param do_normalization should the values be normalized? i.e. \code{(x-mean(x))/sd(x)}, default: \code{do_normalization=TRUE}
-#'@param hole_sizes vector containing desired hole sizes (integers >= 0), default: \code{hole_sizes=c(1,2)}
+#'@param hole_sizes vector containing desired hole sizes (integers >= 0), default: \code{hole_sizes=c(1,2,3)}
 #'@param plot_kde2d should the contour lines of the 2d kernel density estimation be plotted? default \code{plot_kde2d = TRUE}
 #'@param contours vector containing levels of contour lines for 2d kernel density estimation, only used if \code{plot_kde2d = TRUE}, default: \code{contours=10^(-3:3)}
 #'@param print_fit should the fit summary from the linear regression be printed? default: \code{print_fit=TRUE}
@@ -104,8 +111,8 @@ calc_quadrant_analysis=function(xval,yval,do_normalization=TRUE,hole_sizes=seq(0
 #'
 plot_quadrant_analysis=function(xval,yval,do_normalization=TRUE,hole_sizes=c(1,2,3),plot_kde2d=TRUE,contours=10^(-3:3),print_fit=TRUE,...) {
     if (do_normalization) {
-        xval=(xval-mean(xval,na.rm=TRUE))/sd(xval)
-        yval=(yval-mean(yval,na.rm=TRUE))/sd(yval)
+        xval=(xval-mean(xval,na.rm=TRUE))/sd(xval,na.rm=TRUE)
+        yval=(yval-mean(yval,na.rm=TRUE))/sd(yval,na.rm=TRUE)
     }
     col = rgb(0.6,0.6,0.6,0.1)
     plot(xval,yval,col=col,pch=20,...)

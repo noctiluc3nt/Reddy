@@ -372,12 +372,12 @@ plot_flux_footprint = function(ffp,levels=c(0,10^seq(-6,-3,0.1)),mode="distance"
             }
         })
     } else if (mode=="lonlat") {
-        if (is.null(ffp$x2d_earth)) {
+        if (is.null(ffp$x_earth)) {
             message("The flux footprint has so far been calculated only in cartesian coordinates --
             you need to use locate_flux_footprint to transform it to (lon,lat)-coordinates")
         } else {
-            if (!exists("xlim")) xlim=range(ffp$x2d_earth)
-            if (!exists("ylim")) ylim=range(ffp$y2d_earth)
+            if (is.null(xlim)) xlim=range(ffp$x_earth)
+            if (is.null(ylim)) ylim=range(ffp$y_earth)
             fields::image.plot(ffp$x_earth,ffp$y_earth,ffp$f2d*100,xlab="lon",ylab="lat",main="Flux Footprint",xlim=xlim,ylim=ylim)
             tryCatch({
                 for (i in 1:length(ffp$xcontour)) {
@@ -435,10 +435,10 @@ locate_flux_footprint = function(ffp,lon_station,lat_station) {
 
 #' Calculate Flux Footprint Climatology
 #'
-#'@description Calculates the Flux-Footprint Parametrization (FFP) according to Kljun et al., 2015
+#'@description Calculates the climatology of the Flux-Footprint Parametrization (FFP), i.e. the average of the footprints of all records, according to Kljun et al., 2015 or Kormann and Meixner, 2001
 #'@param zm measurement height [m]
-#'@param ws_mean mean horizontal wind speed [m/s] (alternatively you can also use \code{z0})
-#'@param wd_mean mean wind direction [deg] (used to rotate flux footprint, optional)
+#'@param ws_mean mean horizontal wind speed [m/s], timeseries (alternatively you can also use \code{z0})
+#'@param wd_mean mean wind direction [deg], timeseries (used to rotate flux footprint, optional)
 #'@param blh boundary-layer height [m]
 #'@param L Obukhov length [m]
 #'@param v_sd standard deviation of crosswind [m/s]
@@ -449,22 +449,22 @@ locate_flux_footprint = function(ffp,lon_station,lat_station) {
 #'@param dx horizontal resolution [m] (dx = dy)
 #'@param method method used to calculate FFP: can be either \code{method="Kljun2015"} (default) or \code{method="KM2001"}
 #'@param plot logical, should the flux footprint be plotted? default \code{plot=TRUE}
-#'@param ... paraemters passed to image.plot function
+#'@param ... parameters passed to image.plot function
 #'
 #'@return list containing all relevant flux footprint information
 #'@export
 #'
 #'@examples
 #'nit=2
-#'#ffp=calc_flux_footprint_climatology(zm=20,ws_mean=rep(2,nit),blh=rep(200,nit),L=rep(-1.5,nit),
-#'#          v_sd=rep(0.6,nit),ustar=rep(0.4,nit),contours=0.8,wd_mean=c(50,240)) #todo
+#'ffp=calc_flux_footprint_climatology(zm=20,ws_mean=rep(2,nit),blh=rep(200,nit),L=rep(-1.5,nit),
+#'          v_sd=rep(0.6,nit),ustar=rep(0.4,nit),contours=0.8,wd_mean=c(50,240),plot=FALSE)
 #'
 calc_flux_footprint_climatology = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar,z0=NA,blh=NA,contours=seq(0.9,0.1,-0.1),nres=1000,method="Kljun2015",dx=1,plot=TRUE,...) {
     if (nres%%2 != 0) {
         nres=nres+1
         warning("`nres` has been changed to `nres + 1` as an even grid cell number is required. FFP calculation continues.")
     }
-    n=length(ws_mean)
+    n=length(ustar) #number of records (ws_mean may be NA when z0 is used)
     ffp_clim=array(0,dim=c(nres+1,nres+1))
     ncount=0
     #for Kljun2015: define common grid first, as grid is adapted to wind speed, stability etc.
@@ -483,17 +483,15 @@ calc_flux_footprint_climatology = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar
                 ffp_tmp=calc_flux_footprint_Kljun2015(zm=zm,ws_mean=ws_tmp,wd_mean=wd_tmp,blh=blh_tmp,L=L_tmp,v_sd=v_sd_tmp,ustar=ustar_tmp,z0=z0_tmp,nres=nres,plot=FALSE)
                 f2d_tmp=ffp_tmp$f2d
                 f2d_tmp[which(is.na(f2d_tmp),arr.ind=TRUE)]=0
-                f2d_tmp=fields::interp.surface.grid(list(ffp_tmp$x,ffp_tmp$y,f2d_tmp),list(x=xcommon,y=xcommon))$z
+                f2d_tmp=fields::interp.surface.grid(list(x=ffp_tmp$x,y=ffp_tmp$y,z=f2d_tmp),list(x=xcommon,y=xcommon))$z #interpolate to common grid
                 f2d_tmp[which(is.na(f2d_tmp),arr.ind=TRUE)]=0
             } else if (method=="KM2001") {
                 ffp_tmp=calc_flux_footprint_KM2001(zm=zm,ws_mean=ws_tmp,wd_mean=wd_tmp,L=L_tmp,v_sd=v_sd_tmp,ustar=ustar_tmp,z0=z0_tmp,nres=nres,dx=dx,plot=FALSE)
+                f2d_tmp=ffp_tmp$f2d
+                f2d_tmp[which(is.na(f2d_tmp),arr.ind=TRUE)]=0
             } else {
                 warning("The requested flux footprint calculation method is not implemented: method has to be either Kljun2015 or KM2001.")
             }
-            f2d_tmp=ffp_tmp$f2d
-            f2d_tmp[which(is.na(f2d_tmp),arr.ind=TRUE)]=0
-            #f2d_tmp=fields::interp.surface.grid(list(ffp_tmp$x,ffp_tmp$y,f2d_tmp),list(x=xcommon,y=xcommon))$z
-            #f2d_tmp[which(is.na(f2d_tmp),arr.ind=TRUE)]=0
             f2d_tmp=f2d_tmp/(sum(f2d_tmp,na.rm=TRUE)*dx^2)
             ffp_clim=ffp_clim+f2d_tmp
             ncount=ncount+1
@@ -502,6 +500,7 @@ calc_flux_footprint_climatology = function(zm,ws_mean=NA,wd_mean=NA,L,v_sd,ustar
             message(sprintf("An error occurred in the flux footprint climatology calculation for record %d: %s",i,conditionMessage(e)))
         })
     }
+    if (ncount==0) warning("The flux footprint could not be calculated for any record.")
     x=xcommon
     y=x
     fmat=ffp_clim/ncount

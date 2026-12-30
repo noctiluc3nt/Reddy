@@ -1,12 +1,12 @@
-#' Spectrum of timeseries by wrapping rbase::spectrum()
+#' Spectrum of timeseries by wrapping stats::spectrum()
 #'
-#'@description Calculates and plots the averaged turbulence spectrum (as wrapper of rbase::spectrum)
+#'@description Calculates and plots the averaged turbulence spectrum (as wrapper of stats::spectrum)
 #'@param ts timeseries
 #'@param nbins number of bins used to average the spectrum, default \code{nbins=100}
 #'@param plot should the spectrum be plotted? default \code{plot=TRUE}
 #'@param na.rm should NA values be removed from the timeseries? default \code{na.rm=TRUE}
 #'
-#'@return binned spectrum
+#'@return matrix with two columns: log10 of the (upper) bin edges of the frequency and the binned spectrum
 #'@export
 #'
 #'@examples
@@ -16,13 +16,13 @@
 #'
 calc_spectrum = function(ts,nbins=100,plot=TRUE,na.rm=TRUE) {
 	s=spectrum(ts[!is.na(ts)],plot=FALSE)
-    bins=seq(log(min(s$freq,na.rm=na.rm)),log(max(s$freq,na.rm=na.rm)),length.out=nbins)
+    bins=seq(log10(min(s$freq,na.rm=na.rm)),log10(max(s$freq,na.rm=na.rm)),length.out=nbins) #log10 of frequency bin edges
     sbin=binning(s$spec,s$freq,10^bins)
     if (plot==TRUE) {
-        plot(bins[2:nbins],log(sbin[,2]),pch=20,main="Spectrum",xlab="frequency",ylab="spectrum",xlim=range(bins[2:nbins][!is.na(sbin[,2])],na.rm=na.rm),xaxt="n",yaxt="n")
+        plot(bins[2:nbins],log10(sbin[,2]),pch=20,main="Spectrum",xlab="frequency",ylab="spectrum",xlim=range(bins[2:nbins][!is.na(sbin[,2])],na.rm=na.rm),xaxt="n",yaxt="n")
         axis(1,at=(-10):0,10^(-10:0))
         axis(2,at=(-10):10,10^(-10:10))
-        fit=lm(log(sbin[,2]) ~ bins[2:nbins])
+        fit=lm(log10(sbin[,2]) ~ bins[2:nbins])
         print(summary(fit))
         #par(new=TRUE)
         #plot(bins,bins*(-5/3),type="l",col=4,lwd=2,lty=2,xlab="",ylab="",xaxt="n",yaxt="n",ylim=range(log(sbin[,2]),na.rm=TRUE))
@@ -37,7 +37,7 @@ calc_spectrum = function(ts,nbins=100,plot=TRUE,na.rm=TRUE) {
 #'@description Calculates and plots turbulence spectrum (in time) calculated using FFT (and optionally bins it)
 #'@param ts timeseries of the variable for which the spectrum should be calculated
 #'@param tres time resolution [s] of the given timeseries, default \code{tres=0.05} for 20 Hz
-#'@param nbins number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. no further binning is applied (means number of bins equals half of length of input timeseries)
+#'@param nbins number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. no further binning is applied (means that no binning is applied and the number of bins equals the number of unbinned spectral estimates)
 #'@param method method used to calculate the spectrum, can be either FFT (fast Fourier transform) or DCT (discrete cosine transform), default FFT
 #'@param na.rm should NA values be removed from the timeseries? default \code{na.rm=TRUE}
 #'@param plot should the spectrum be plotted? default \code{plot=TRUE}
@@ -62,13 +62,13 @@ calc_spectrum1D = function(ts,tres=0.05,nbins=NULL,method="fft",na.rm=TRUE,plot=
     if (method=="fft" | method=="FFT") {  #fft and frequencies
         spec=fft(ts)
         ssb=spec[1:(nt/2)] #single side band
-        ssb[2:(nt/2)]=2*ssb[2:(nt/2)]
-        spec=abs(ssb)*2/nt
+        ssb[2:(nt/2)]=2*ssb[2:(nt/2)] #fold the negative frequencies onto the positive ones
+        spec=abs(ssb)/nt #normalization (peak amplitude of a sine wave equals its amplitude)
         freq=seq(0,(nt/2)-1)/(tres*nt) #frequencies
         out=data.frame("frequency"=freq,"spectrum"=spec)
     } else if (method=="dct" | method=="DCT") { #dct and frequencies
         spec=abs(dct(ts))
-        freq=seq(0,(nt)-1)/(tres*nt) #frequencies
+        freq=seq(0,(nt)-1)/(2*tres*nt) #frequencies (DCT index k corresponds to frequency k/(2*N*dt))
         out=data.frame("frequency"=freq,"spectrum"=spec)
     }
     #binning
@@ -99,7 +99,7 @@ calc_spectrum1D = function(ts,tres=0.05,nbins=NULL,method="fft",na.rm=TRUE,plot=
 #'@param xres spatial resolution in x-direction
 #'@param yres spatial resolution in y-direction, default \code{yres=NULL} meaning that the field is equidistant and \code{yres=xres} is used
 #'@param method method used to calculate the spectrum, can be either FFT (fast Fourier transform) or DCT (discrete cosine transform), default FFT
-#'@param nbins number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. no further binning is applied (means number of bins equals half of length of input timeseries)
+#'@param nbins number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. \code{nbins=min(nx,ny)} is used
 #'@param plot should the spectrum be plotted? default \code{plot=TRUE}
 #'@param ... further arguments passed to plot function
 #'
@@ -128,8 +128,8 @@ calc_spectrum2D = function(field,xres=1000,yres=NULL,nbins=NULL,method="fft",plo
         spec=abs(fft(field)) #fft() automatically calculates 2D fft for 2D input array
         spec=gsignal::fftshift(spec,MARGIN=c(1,2)) #fftshift
     } else if (method=="dct" | method=="DCT") {
-        kx=seq(0,nx-1)/(nx*xres)
-        ky=seq(0,ny-1)/(ny*yres)
+        kx=seq(0,nx-1)/(2*nx*xres) #DCT index k corresponds to wavenumber k/(2*N*dx)
+        ky=seq(0,ny-1)/(2*ny*yres)
         k=calc_k2d(kx,ky)
         spec=abs(gsignal::dct2(field))
     }

@@ -17,7 +17,7 @@ cp=function(){
 
 #' g
 #'
-#' gravitational accelaration [m/s^2]
+#' gravitational acceleration [m/s^2]
 #' @keywords internal
 g=function(){
 	return(9.8062)
@@ -48,7 +48,7 @@ karman=function() {
 
 #' R
 #'
-#' ideal gas constant [J/(mol*K)]
+#' universal gas constant [J/(mol*K)]
 #' @keywords internal
 Runiversal = function() {
 	return(8.31451)
@@ -102,7 +102,7 @@ Lv = function(temp=NULL) {
 
 #' M_H2O
 #'
-#' Molar mass of water
+#' Molar mass of water [kg/mol]
 #' @keywords internal
 M_H2O = function() {
 	return(0.01802)
@@ -110,7 +110,7 @@ M_H2O = function() {
 
 #' M_CO2
 #'
-#' Molar mass of carbon dioxide
+#' Molar mass of carbon dioxide [kg/mol]
 #' @keywords internal
 M_CO2 = function() {
 	return(0.044)
@@ -118,7 +118,7 @@ M_CO2 = function() {
 
 #' M_CH4
 #'
-#' Molar mass of methane
+#' Molar mass of methane [kg/mol]
 #' @keywords internal
 M_CH4 = function() {
 	return(0.01604)
@@ -134,7 +134,7 @@ alpha = function() {
 
 #' Earth's radius
 #'
-#' Earth's radius
+#' Earth's (equatorial) radius [m]
 #' @keywords internal
 R_earth = function() {
 	return(6378137)

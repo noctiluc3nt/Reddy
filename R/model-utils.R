@@ -29,7 +29,7 @@ deaccumulate1h=function(dat,factor=-1/3600) {
 #'
 #'@description Converts hybrid (terrain-following) sigma levels to physical heights
 #'@param hybrid scalar or vector, hybrid sigma levels
-#'@param Tv virtual temperature
+#'@param Tv mean virtual temperature of the layer [K], default \code{Tv=273.15}
 #'@return hybrid levels converted to physical height [m]
 #'@export
 #'
@@ -41,19 +41,19 @@ sigma2height=function(hybrid,Tv=273.15) {
     return(-Rd()*Tv/g()*log(hybrid))
 }
 
-#' Converts height ot pressure  
+#' Converts height to pressure  
 #'
-#'@description Converts physical height to pressure based on given surface pressure and temperature
+#'@description Converts physical height to pressure based on given surface pressure and temperature (inverse of \code{pres2height})
 #'@param height height/elevation [m]
-#'@param pres0 surface pressure [Pa], default \code{pres0=101315}
-#'@param temp0 reference temperature [k], default \code{temp0=273.15}
+#'@param pres0 surface pressure [Pa], default \code{pres0=101325}
+#'@param temp0 reference temperature [K], default \code{temp0=288.15}
 #'@return pressure [Pa] (at the given height levels)
 #'@export
 #'
 #'@examples
 #'height2pres(c(10,100,1000),pres0=99900)
 #'
-height2pres=function(height,pres0=101315,temp0=273.15) {
+height2pres=function(height,pres0=101325,temp0=288.15) {
     return(pres0*(1-height*0.0065/temp0)^5.255)
 }
 
@@ -112,7 +112,7 @@ df_dy=function(fld,yres=1) {
 #################### distance ######################################
 #' Calculates distance between two points on a sphere given in (lon, lat)-coordinates
 #'
-#'@description Calculates distance between two (lon, lat)-points on a spheroid
+#'@description Calculates distance between two (lon, lat)-points on a sphere
 #'@param lon1 longitude location 1 [deg]
 #'@param lat1 latitude location 1 [deg]
 #'@param lon2 longitude location 2 [deg]

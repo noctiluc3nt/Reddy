@@ -3,7 +3,7 @@
 #'@description Fit Arrhenius-type temperature-respiration model, e.g. applied to fit for nighttime (when Reco = NEE) and use this further to estimate GPP
 #'@param Reco ecosystem respiration [mu mol CO2/(m^2 s)] (during nighttime: Reco = NEE, CO2-flux), timeseries
 #'@param temp temperature [K], timeseries corresponding to Reco
-#'@param Tref reference temperature [K], default \code{T_ref=283.15}
+#'@param Tref reference temperature [K], default \code{Tref=283.15}
 #'
 #'@return non-linear fit (with nls) for the activation energy using the Arrhenius type-temperature model
 #'@export
@@ -23,7 +23,7 @@ fit_respiration_temperature_relation=function(Reco,temp,Tref=283.15) {
 #' Fit light-response curve
 #'
 #'@description Fit light-response curve (rectangular-hyperbola) of NEE based on PAR (for daytime conditions)
-#'@param NEE net ecosystem respiration [mu mol CO2/(m^2 s)] (during daytime), timeseries
+#'@param NEE net ecosystem exchange [mu mol CO2/(m^2 s)] (during daytime), timeseries
 #'@param PAR PAR (or shortwave incoming radiation) [mu mol photons/(m^2 s)], timeseries corresponding to NEE
 #'
 #'@return non-linear fit (with nls) for the light-response curve
