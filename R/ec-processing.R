@@ -1,6 +1,6 @@
 #' Despiking
 #'
-#'@description Applies (up to) three despiking methods based on (1) pre-defined thresholds, (2) median deviation (MAD) test and (3) skewness and kurtosis
+#'@description Applies (up to) three despiking methods based on (1) pre-defined thresholds, (2) median absolute deviation (MAD) test and (3) skewness and kurtosis
 #'@param ts timeseries that shall be despiked
 #'@param thresholds vector with two elements representing lower and upper bounds for despiking (pre-defined thresholds), \code{NA} means that the respective bound is not used
 #'@param mad_factor factor for the MAD test, default \code{mad_factor = 10}
@@ -32,18 +32,18 @@ despiking = function(ts,thresholds=c(NA,NA),mad_factor=10,threshold_skewness=2,t
         pass = (ts>thresholds[1])
 	    ts[!pass] = NA
     }
-    #despiking based on median deviation test
+    #despiking based on median absolute deviation test
     med=median(ts,na.rm=TRUE)
     mad=median(abs(ts-med),na.rm=TRUE)
     pass=(abs(ts-med) <= mad_factor*mad) #pass criterion
     ts[!pass] = NA
     #despiking based on skewness and kurtosis for entire block
     tryCatch({
-        seriesLDT=pracma::detrend(ts,tt="linear") #linear detrending to eliminate trends (departures from stationarity) -> would influnece higher moments
+        seriesLDT=pracma::detrend(ts,tt="linear") #linear detrending to eliminate trends (departures from stationarity) -> would influence higher moments
         skewness=mean(seriesLDT^3,na.rm=T)/sd(seriesLDT,na.rm=T)^3
         kurtosis=mean(seriesLDT^4,na.rm=T)/sd(seriesLDT,na.rm=T)^4
         pass=(abs(skewness)<threshold_skewness & kurtosis<threshold_kurtosis)
-        if (is.na(pass) | is.null(pass)) pass=FALSE
+        if (is.null(pass) || is.na(pass)) pass=FALSE
         if (pass==FALSE) ts = ts*NA
     }, warning=function(e){
         message("Not all despiking methods could be applied.")
@@ -57,13 +57,15 @@ despiking = function(ts,thresholds=c(NA,NA),mad_factor=10,threshold_skewness=2,t
 #'@description Counts spikes in timeseries
 #'
 #'@param ts time series
-#'@param thresholds vector with lower and upper threshold, e.g. c(0,10)
+#'@param thresholds vector with lower and upper threshold, e.g. c(0,10), \code{NA} means that the respective bound is not used
 #'
 #'@return number of spikes in timeseries (i.e. values lower than lower threshold and higher than upper threshold)
 #'@export
 #'
 count_spikes = function(ts,thresholds=c(NA,NA)) {  
-    return(sum(ts<thresholds[1] | ts>thresholds[2]))
+    below=if (is.na(thresholds[1])) FALSE else ts<thresholds[1]
+    above=if (is.na(thresholds[2])) FALSE else ts>thresholds[2]
+    return(sum(below | above,na.rm=TRUE))
 }
 
 
@@ -92,7 +94,7 @@ get_amplitude_resolution = function(ts) {
 #'@export
 #'
 #'@examples
-#'wind_rotated=rotate_double(4,3,1) #double rotation can be applied instantenously
+#'wind_rotated=rotate_double(4,3,1) #double rotation can be applied instantaneously
 #'
 rotate_double = function(u,v,w) {
     #horizontal
@@ -158,9 +160,9 @@ rotate_planar = function(u,v,w,bias=c(0,0,0)) {
 
 #' Stationarity Flag
 #'
-#'@description Stationarity Flag according to Foken and Wichura, 1996 based on the assumption that the covariance of two variables (\code{var1} and \code{var2}, one usually representing vertical velocity) calculated for blocks (of length \code{nsub}) does not differ to much from the total covariance
+#'@description Stationarity Flag according to Foken and Wichura, 1996 based on the assumption that the covariance of two variables (\code{var1} and \code{var2}, one usually representing vertical velocity) calculated for blocks (of length \code{nsub}) does not differ too much from the total covariance
 #'@param var1 variable 1 
-#'@param var2 variable 2 (same length as \code{var1}, usually either \code{var1} or \code{var2} represent vertical velocity)
+#'@param var2 variable 2 (same length as \code{var1}, usually either \code{var1} or \code{var2} represents vertical velocity)
 #'@param nsub number of elements used for subsampling (\code{nsub < length(var1)}) 
 #'@param thresholds_stationarity vector containing 2 elements to distinguish between flag=0 and flag=1, as well as flag=1 and flag=2, default: \code{c(0.3,1)}
 #'
@@ -182,7 +184,7 @@ flag_stationarity = function(var1,var2,nsub=3000,thresholds_stationarity=c(0.3,1
     }
     nint=length(var1)%/%nsub
     if (nint<=1) {
-        stop("nsub is chosen to large.")
+        stop("nsub is chosen too large.")
     }
     rnfs=array(NA,dim=nint)
     cov_complete=cov(var1,var2,use="pairwise.complete.obs")
@@ -224,7 +226,7 @@ flag_w = function(w,thresholds_w=c(0.1,0.15)) {
 
 #' Flow Distortion Flag and Wind Constancy Ratio
 #'
-#'@description Flow Distortion Flag according to Mauder et al., 2013: Wind coming from (pre-defined) directions blocked by the measurement device is flaged with 2 (for wind speeds greater than 0.1 assuming that during calm wind the wind direction is not well-defined). The wind constancy ratio is calculated to quantify the variability of horizontal wind direction according to Mahrt, 1999.
+#'@description Flow Distortion Flag according to Mauder et al., 2013: Wind coming from (pre-defined) directions blocked by the measurement device is flagged with 2 (for wind speeds greater than 0.1 assuming that during calm wind the wind direction is not well-defined). The wind constancy ratio is calculated to quantify the variability of horizontal wind direction according to Mahrt, 1999.
 #'@param u u-wind (levelled sonic)
 #'@param v v-wind (levelled sonic)
 #'@param dir_blocked vector containing the lower and upper bound of the blocked wind sector in degrees (e.g., \code{dir_blocked = c(30,60)})
@@ -248,7 +250,7 @@ flag_distortion = function(u,v,dir_blocked,threshold_cr=0.9) {
     #flow distortion flag considering cr
     if (!is.na(ws) & !is.na(cr)) {
         if (ws>0.1 & cr>threshold_cr) {
-            wd=median(calc_windDirection(u,v))
+            wd=calc_windDirection(mean(u,na.rm=TRUE),mean(v,na.rm=TRUE)) #direction of the mean wind (a median of directions fails around north)
             flag=ifelse(wd>=dir_blocked[1] & wd<=dir_blocked[2],2,0)
         } else {
             flag=0
@@ -281,7 +283,7 @@ flag_most = function(w_sd,ustar,zeta,thresholds_most=c(0.3,0.8)) {
     if (length(thresholds_most)!=2) {
         stop("thresholds_most has to be a vector of length 2.")
     }
-    parameterized=1.3/(1+3*abs(zeta))^(1/3) #w_sd/ustar parametrized according to scaling function based on zeta
+    parameterized=1.3*(1+3*abs(zeta))^(1/3) #w_sd/ustar parametrized according to scaling function based on zeta (increases with instability, cf. scale_phiw)
     itc=abs((w_sd/ustar-parameterized)/parameterized)
     flag=ifelse(itc<thresholds_most[1],0,ifelse(itc<thresholds_most[2],1,2))
     return(flag)
@@ -289,7 +291,7 @@ flag_most = function(w_sd,ustar,zeta,thresholds_most=c(0.3,0.8)) {
 
 #' Ts2T
 #'
-#'@description Converts sonic temperature Ts to temperature T
+#'@description Converts sonic temperature Ts to temperature T: \code{T = Ts/(1+0.51*q)}
 #'
 #'@param Ts sonic temperature [K] (similar as virtual temperature)
 #'@param q specific humidity [kg/kg]
@@ -298,7 +300,7 @@ flag_most = function(w_sd,ustar,zeta,thresholds_most=c(0.3,0.8)) {
 #'@export
 #'
 Ts2T = function(Ts,q) {  
-    return(Ts/(1+Rd()/Rv()*q))
+    return(Ts/(1+0.51*q)) #same humidity factor as used in the SND correction (SNDcorrection)
 }
 
 #' SND and cross-wind correction of sensible heat flux
@@ -309,7 +311,7 @@ Ts2T = function(Ts,q) {
 #'@param v_mean v-wind [m/s] (averaged)
 #'@param cov_uw cov(u,w) [m^2/s^2]
 #'@param cov_vw cov(v,w) [m^2/s^2]
-#'@param cov_wTs cov(Ts,w) [K*m/s] (buoyancy flux)
+#'@param cov_wTs cov(w,Ts) [K*m/s] (buoyancy flux)
 #'@param cov_qw cov(q,w) [kg/kg*m/s] (optional)
 #'@param A constant used in cross-wind correction, default \code{A = 7/8} for CSAT3
 #'@param B constant used in cross-wind correction, default \code{B = 7/8} for CSAT3
@@ -319,8 +321,8 @@ Ts2T = function(Ts,q) {
 #'
 SNDcorrection = function(Ts_mean,u_mean,v_mean,cov_uw,cov_vw,cov_wTs,cov_qw=NULL,A=7/8,B=7/8) {
     if (!is.null(cov_qw)) { #considering q
-        #second term: SND correction, third term: cross-wind correction
-        return(cov_wTs - 0.51*cov_qw + 2*Ts_mean/csound()^2*(A*u_mean*cov_uw + B*v_mean*cov_vw))
+        #second term: SND correction (Schotanus et al., 1983), third term: cross-wind correction
+        return(cov_wTs - 0.51*Ts_mean*cov_qw + 2*Ts_mean/csound()^2*(A*u_mean*cov_uw + B*v_mean*cov_vw))
     }
     #without q: only cross-wind correction
     return(cov_wTs + 2*Ts_mean/csound()^2*(A*u_mean*cov_uw + B*v_mean*cov_vw))
@@ -328,7 +330,7 @@ SNDcorrection = function(Ts_mean,u_mean,v_mean,cov_uw,cov_vw,cov_wTs,cov_qw=NULL
 
 #' WPL correction
 #'
-#'@description WPL correction: density correction for trace gas fluxes (i.e., converts volume- to mass-related quantity)
+#'@description WPL correction (Webb et al., 1980): density correction for trace gas fluxes (i.e., converts volume- to mass-related quantity). The returned flux is a mass flux [kg/(m^2*s)], i.e. it must not be multiplied by the air density again (e.g., via \code{cov2cf} or \code{cov2lh}); the latent heat flux follows from multiplication with \code{Lv()}.
 #'@param Ts_mean temperature [K] (sonic temperature or corrected temperature)
 #'@param q_mean specific humidity [kg/kg]
 #'@param cov_wTs covariance cov(w,Ts) [m/s*K]
@@ -336,15 +338,18 @@ SNDcorrection = function(Ts_mean,u_mean,v_mean,cov_uw,cov_vw,cov_wTs,cov_qw=NULL
 #'@param cov_wrhow covariance cov (w,rhow) [m/s*kg/m^3]
 #'@param rhoc_mean measured trace gas density [kg/m^3] (only if WPL-correction should be applied to another flux, e.g. CO2 flux, default \code{NULL})
 #'@param cov_wrhoc covariance cov (w,rhoc) [m/s*kg/m^3] (only if WPL-correction should be applied to another flux, e.g. CO2 flux, default \code{NULL})
+#'@param rhod_mean dry air density [kg/m^3] (only used for the trace gas flux), default \code{NULL} for using \code{rhoAir()-rhow_mean}
 #'
-#'@return WPL correction of respective flux
+#'@return WPL correction of respective flux [kg/(m^2*s)]
 #'@export
 #'
-WPLcorrection = function(Ts_mean,q_mean,cov_wTs,rhow_mean,cov_wrhow,rhoc_mean=NULL,cov_wrhoc=NULL) {
+WPLcorrection = function(Ts_mean,q_mean,cov_wTs,rhow_mean,cov_wrhow,rhoc_mean=NULL,cov_wrhoc=NULL,rhod_mean=NULL) {
     if (is.null(rhoc_mean)) { #water vapor flux
         return((1+1.61*q_mean)*(cov_wrhow+rhow_mean/Ts_mean*cov_wTs)) #with M_L/M_w = 1.61
     } else { #other trace gas flux
-        return(cov_wrhoc+1.61*rhoc_mean/rhow_mean*cov_wrhow+(1+1.61*q_mean)*rhoc_mean/Ts_mean*cov_wTs)
+        if (is.null(rhod_mean)) rhod_mean=rhoAir()-rhow_mean
+        r_mean=rhow_mean/rhod_mean #mixing ratio of water vapor
+        return(cov_wrhoc+1.61*rhoc_mean/rhod_mean*cov_wrhow+(1+1.61*r_mean)*rhoc_mean/Ts_mean*cov_wTs)
     }
 }
 
@@ -425,7 +430,7 @@ sos2Ts = function(sos) {
 ### fluxes (unit conversion) ###
 #' Converts cov(w,T) to sensible heat flux SH
 #'
-#'@description Converts cov(T,w) to sensible heat flux SH
+#'@description Converts cov(w,T) to sensible heat flux SH
 #'@param cov_wT covariance cov(w,T) [K m/s]
 #'@param rho density of air [kg/m^3] (optional)
 #'
@@ -442,7 +447,7 @@ cov2sh = function(cov_wT,rho=NULL) {
 #' Converts cov(w,q) to latent heat flux LH
 #'
 #'@description Converts cov(w,q) to latent heat flux LH
-#'@param cov_wq covariance cov(w,q) [m/s]
+#'@param cov_wq covariance cov(w,q) [kg/kg*m/s]
 #'@param rho density of air [kg/m^3] (optional)
 #'
 #'@return latent heat flux [W/m^2]
@@ -458,7 +463,7 @@ cov2lh = function(cov_wq,rho=NULL) {
 #' Converts cov(co2,w) to CO2 flux
 #'
 #'@description Converts cov(co2,w) to CO2 flux
-#'@param cov_co2w covariance cov(co2,w) [m/s]
+#'@param cov_co2w covariance cov(co2,w) of the CO2 mixing ratio [kg/kg*m/s]
 #'@param rho density of air [kg/m^3] (optional)
 #'
 #'@return CO2 flux [kg/(m^2*s)]
@@ -474,7 +479,7 @@ cov2cf = function(cov_co2w,rho=NULL) {
 
 #' Calculates covariance and maximized covariance of two timeseries using pair-wise complete observations
 #'
-#'@description Calculates cov(x,y)
+#'@description Calculates the covariance cov(x,y) and the covariance maximized with respect to the time lag between x and y
 #'@param x timeseries 1
 #'@param y timeseries 2
 #'@param maxlag maximum lag for shifting the timeseries (in records), default \code{maxlag=120} (= 6 s for 20 Hz sampling frequency), optional
@@ -509,8 +514,8 @@ calc_cov = function(x,y,maxlag=120) {
 #'@export
 #'
 RTcorrection = function(cospectrum,freq,tau=1) {
-    tf=(1+(2*pi*tau*freq)^2) #transfer function that accounts for high-frequency loss due to limited sampling frequency
-    cospectrum_cor=cospectrum*sqrt(tf) #note: their is a discussion whether sqrt(tf) or tf should be applied in the correction
+    tf=(1+(2*pi*tau*freq)^2) #transfer function that accounts for high-frequency loss due to the limited response time of the instrument
+    cospectrum_cor=cospectrum*sqrt(tf) #note: there is a discussion whether sqrt(tf) or tf should be applied in the correction
     rt_factor=sum(cospectrum_cor)/sum(cospectrum)
 	return(rt_factor)
 }
@@ -537,7 +542,7 @@ smaller_than_machine_epsilon = function(vec) {
 
 #' Shifting two timeseries to match maximum cross-correlation
 #'
-#'@description Shifts two timeseries to match their maximum cross-correlation (can be used e.g. for lag-time correction)
+#'@description Shifts two timeseries to match their maximum (absolute) cross-correlation (can be used e.g. for lag-time correction). A negative lag means that \code{var1} leads \code{var2} (i.e. \code{var2} is delayed), a positive lag means that \code{var2} leads \code{var1}.
 #'@param var1 vector, first timeseries
 #'@param var2 vector, second timeseries
 #'@param maxlag maximum number of lags to be shifted (number of samples, not time), default \code{maxlag=0} (no shift)
@@ -563,8 +568,9 @@ shift2maxccf=function(var1,var2,maxlag=0,plot=FALSE) {
 	#calc cross-correlation
 	notna=(!is.na(var1) & !is.na(var2))
 	cc=ccf(var1[notna],var2[notna],plot=FALSE)
-	maxcc=max(abs(cc$acf)) #max absolute cross-correlation
-	lag=cc$lag[which(cc$acf==max(cc$acf))] #respective time lag
+	imax=which.max(abs(cc$acf)) #position of the maximum absolute cross-correlation (positive or negative)
+	maxcc=cc$acf[imax] #respective (signed) cross-correlation
+	lag=cc$lag[imax] #respective time lag
 	if (plot == TRUE) {
 		plot(cc)
 		points(lag,maxcc,col=2,lwd=2,cex=2)
@@ -572,16 +578,16 @@ shift2maxccf=function(var1,var2,maxlag=0,plot=FALSE) {
 	}
 	if (abs(lag)>maxlag) {
 		message("note: the calculated lag is larger than the given maximum lag for shifting the time series (maxlag).")
-		lag=maxlag
+		lag=sign(lag)*maxlag
 	} else {
         message(paste0("time lag for maximizing cross-correlation: ", lag))
     }
 	#shift timeseries
 	mat=array(NA,dim=c(n+abs(lag),2))
-	if (lag>0) { #positive lag = var1 leads var2
+	if (lag>0) { #positive lag = var2 leads var1
 		mat[,1]=c(var1,rep(NA,lag))
 		mat[,2]=c(rep(NA,lag),var2[1:n])
-	} else { #negative lag = var2 leads var1
+	} else { #negative lag = var1 leads var2
 		mat[,1]=c(rep(NA,abs(lag)),var1[1:n])
 		mat[,2]=c(var2,rep(NA,abs(lag)))
 	}
