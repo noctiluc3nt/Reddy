@@ -23,11 +23,11 @@ calc_anisotropy = function(a11,a12,a13,a22,a23,a33,plot=FALSE) {
 	n=length(a11)
 	#unit matrix / Kronecker delta
 	delta=matrix(c(1,0,0,0,1,0,0,0,1), ncol=3,nrow=3)
-	#initialize
-	eta=numeric(n)
-	xi=numeric(n)
-	xb=numeric(n)
-	yb=numeric(n)
+	#initialize (NA for records where the invariant analysis is not possible)
+	eta=rep(NA_real_,n)
+	xi=rep(NA_real_,n)
+	xb=rep(NA_real_,n)
+	yb=rep(NA_real_,n)
 	evals=array(NA,dim=c(n,3))
 	evecs=array(NA,dim=c(n,3,3))
 	#symmetry

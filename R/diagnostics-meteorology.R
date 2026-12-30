@@ -1,6 +1,6 @@
 #' Saturation vapor pressure over water
 #'
-#'@description Calculates the saturation vapor pressure over water for given temperature and pressure
+#'@description Calculates the saturation vapor pressure over water for given temperature (Magnus-type formula, Alduchov and Eskridge, 1996)
 #'@param temp temperature [K]
 #'@return E_s, saturation vapor pressure over water [Pa]
 #'@export
@@ -18,7 +18,7 @@ calc_satvaporpressure = function(temp) {
 
 #' Vapor pressure deficit (VPD)
 #'
-#'@description Calculates vapor pressure deficit (VPD) from temperature and relative humidity using Arrhenius formula
+#'@description Calculates vapor pressure deficit (VPD) from temperature and relative humidity using the saturation vapor pressure formula from Hyland and Wexler, 1983 (valid for 273.15 K to 473.15 K)
 #'@param temp temperature [K]
 #'@param rh relative humidity [percent]
 #'@return VPD, vapor pressure deficit [Pa]
@@ -28,12 +28,12 @@ calc_satvaporpressure = function(temp) {
 #'calc_vpd(273,70)
 #'
 calc_vpd = function(temp,rh) {
-    #calculate saturation pressure here using Arrhenius formula
-    a=-1.0440397*10^4
-    b=-11.29465
-    c=-2.7022355*10^-2
-    d=1.289036*10^-5
-    e=-2.4780681*10^-9
+    #calculate saturation pressure here using the formula from Hyland and Wexler, 1983 (over liquid water)
+    a=-5.8002206*10^3
+    b=1.3914993
+    c=-4.8640239*10^-2
+    d=4.1764768*10^-5
+    e=-1.4452093*10^-8
     f=6.5459673
     es=exp(a/temp+b+c*temp+d*temp^2+e*temp^3+f*log(temp))
     return(es*(1-rh/100))
@@ -74,7 +74,7 @@ calc_Tv = function(temp,q) {
 #'
 #'@description Calculates height from pressure
 #'@param pres pressure [Pa]
-#'@param pres0 reference pressure, scalar [Pa], default \code{pres0=101315}
+#'@param pres0 reference pressure, scalar [Pa], default \code{pres0=101325}
 #'@param temp0 reference temperature, scalar [K], default \code{temp0=288.15}
 #'@return height [m]
 #'@export
@@ -83,7 +83,7 @@ calc_Tv = function(temp,q) {
 #'pres2height(60000) #using default surface values
 #'pres2height(60000,95000,265) #adapted surface values
 #'
-pres2height = function(pres,pres0=101315,temp0=288.15) {
+pres2height = function(pres,pres0=101325,temp0=288.15) {
     return(temp0/0.0065*(1-(pres/pres0)^(1/5.255)))
 }
 
@@ -124,7 +124,7 @@ rh2ah = function(rh,temp) {
 
 #' Converts absolute humidity to relative humidity
 #'
-#'@description Calculates absolute humidity from relative humidity and temperature
+#'@description Calculates relative humidity from absolute humidity and temperature
 #'@param ah absolute humidity [kg/m^3]
 #'@param temp temperature [K]
 #'@return relative humidity [percent]
@@ -160,7 +160,7 @@ calc_csi = function(temp,lw_in,rh=NULL,e=NULL) {
         e = rh * es/100
     }
     epsilon_A = lw_in/(sigma()*temp^4) #actual atmospheric emissivity
-    epsilon = 0.23 + 0.47*(100*e/temp)^(1/8) #(theoretical) clear sky emissivity, Marty and Philiponna, 2002
+    epsilon = 0.23 + 0.47*(e/temp)^(1/8) #(theoretical) clear sky emissivity, Marty and Philipona, 2000 (e in Pa, temp in K)
     return(epsilon_A/epsilon)
 }
 

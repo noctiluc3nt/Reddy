@@ -3,7 +3,7 @@
 #'@description discrete binning of a variable \code{var1} based on another variable \code{var2} (e.g., the stability parameter \code{zeta})
 #'@param var1 vector, variable that should be binned
 #'@param var2 vector, variable used for the binning
-#'@param bins vector, providing the intervals of the bins of \code{var2}
+#'@param bins vector, providing the intervals of the bins of \code{var2} (a bin includes its lower and excludes its upper edge)
 #'@return matrix of dimension (\code{length(bins)-1,4}) with columns representing mean, median, q25, q75
 #'@export
 #'
@@ -20,7 +20,7 @@ binning=function(var1,var2,bins) {
         nbins=length(bins)
 	    out=array(NA,dim=c(nbins-1,4))
 	    for (i in 2:nbins) {
-		    sub=var1[var2>bins[i-1] & var2<bins[i]]
+		    sub=var1[var2>=bins[i-1] & var2<bins[i]] #lower bin edge is included, upper bin edge is excluded
 		    if (any(!is.na(sub))) {
 			    out[i-1,1]=mean(sub,na.rm=TRUE)
 			    out[i-1,2]=median(sub,na.rm=TRUE)
@@ -132,10 +132,10 @@ calc_circular_mean=function(x,na.rm=TRUE) {
 #' Shades area between two functions
 #'
 #'@description Shades area between two functions given in form of x1, x2, f1, f2 
-#'@param x1 x-coordintes of f1
-#'@param x2 x-coordintes of f2
-#'@param f1 y-coordintes of f1
-#'@param f2 y-coordintes of f2
+#'@param x1 x-coordinates of f1
+#'@param x2 x-coordinates of f2
+#'@param f1 y-coordinates of f1
+#'@param f2 y-coordinates of f2
 #'@param ... arguments passed to plot function
 #'@return no return
 #'@export
