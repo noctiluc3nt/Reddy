@@ -6,6 +6,7 @@
 #'@param mad_factor factor for the MAD test, default \code{mad_factor = 10}
 #'@param threshold_skewness threshold for skewness test, default \code{threshold_skewness = 2}
 #'@param threshold_kurtosis threshold for kurtosis test, default \code{threshold_kurtosis = 8}
+#'@param remove_block logical, should the entire time series be set to \code{NA} if the skewness/kurtosis test fails? default \code{TRUE}; if \code{FALSE} the data are kept and only a message is given (the point-wise tests (1) and (2) are applied anyway)
 #'
 #'@return despiked timeseries
 #'@export
@@ -20,7 +21,7 @@
 #'ts2=rexp(1000)
 #'despiking(ts2)
 #'
-despiking = function(ts,thresholds=c(NA,NA),mad_factor=10,threshold_skewness=2,threshold_kurtosis=8) {
+despiking = function(ts,thresholds=c(NA,NA),mad_factor=10,threshold_skewness=2,threshold_kurtosis=8,remove_block=TRUE) {
 	#despiking based on predefined limits
     if (sum(is.na(thresholds))==0) {
         pass = (ts>thresholds[1] & ts<thresholds[2])
@@ -39,12 +40,16 @@ despiking = function(ts,thresholds=c(NA,NA),mad_factor=10,threshold_skewness=2,t
     ts[!pass] = NA
     #despiking based on skewness and kurtosis for entire block
     tryCatch({
-        seriesLDT=pracma::detrend(ts,tt="linear") #linear detrending to eliminate trends (departures from stationarity) -> would influence higher moments
+        seriesLDT=as.numeric(ts)
+        ok=!is.na(ts)
+        if (sum(ok)>=3) seriesLDT[ok]=residuals(lm(ts[ok]~which(ok))) #NA-safe linear detrending (pracma::detrend does not handle NA) to eliminate trends (departures from stationarity) -> would influence higher moments
         skewness=mean(seriesLDT^3,na.rm=T)/sd(seriesLDT,na.rm=T)^3
         kurtosis=mean(seriesLDT^4,na.rm=T)/sd(seriesLDT,na.rm=T)^4
         pass=(abs(skewness)<threshold_skewness & kurtosis<threshold_kurtosis)
         if (is.null(pass) || is.na(pass)) pass=FALSE
-        if (pass==FALSE) ts = ts*NA
+        if (pass==FALSE) {
+            if (remove_block) ts = ts*NA else message("The skewness/kurtosis test failed, the data are kept (remove_block=FALSE).")
+        }
     }, warning=function(e){
         message("Not all despiking methods could be applied.")
     })
@@ -82,6 +87,19 @@ get_amplitude_resolution = function(ts) {
     return(length(unique(ts)))
 }
 
+#' Linear detrending that keeps the mean
+#'
+#'@description Removes a linear trend (NA-safe) but keeps the mean of the series, i.e. only the fluctuations are detrended (\code{pracma::detrend} would also remove the mean and does not work with NA).
+#'@param x time series
+#'@return detrended time series with unchanged mean
+#'
+detrend_keep_mean = function(x) {
+    idx=seq_along(x)
+    ok=!is.na(x)
+    if (sum(ok)<3) return(x)
+    fit=lm(x[ok]~idx[ok])
+    return(x-(fit$coefficients[1]+fit$coefficients[2]*idx)+mean(fit$fitted.values))
+}
 
 #' Double rotation
 #'
@@ -331,9 +349,9 @@ SNDcorrection = function(Ts_mean,u_mean,v_mean,cov_uw,cov_vw,cov_wTs,cov_qw=NULL
 #' WPL correction
 #'
 #'@description WPL correction (Webb et al., 1980): density correction for trace gas fluxes (i.e., converts volume- to mass-related quantity). The returned flux is a mass flux [kg/(m^2*s)], i.e. it must not be multiplied by the air density again (e.g., via \code{cov2cf} or \code{cov2lh}); the latent heat flux follows from multiplication with \code{Lv()}.
-#'@param Ts_mean temperature [K] (sonic temperature or corrected temperature)
-#'@param q_mean specific humidity [kg/kg]
-#'@param cov_wTs covariance cov(w,Ts) [m/s*K]
+#'@param Ts_mean air temperature [K] (the actual temperature, e.g. from \code{Ts2T}, is preferable to the sonic temperature)
+#'@param q_mean mass mixing ratio of water vapor rhow/rhod [kg/kg] (\code{sigma} in Webb et al., 1980; specific humidity is a close approximation)
+#'@param cov_wTs covariance cov(w,T) [m/s*K] (preferably the SND-corrected sensible heat covariance)
 #'@param rhow_mean measured water vapor density [kg/m^3]
 #'@param cov_wrhow covariance cov (w,rhow) [m/s*kg/m^3]
 #'@param rhoc_mean measured trace gas density [kg/m^3] (only if WPL-correction should be applied to another flux, e.g. CO2 flux, default \code{NULL})
@@ -344,12 +362,13 @@ SNDcorrection = function(Ts_mean,u_mean,v_mean,cov_uw,cov_vw,cov_wTs,cov_qw=NULL
 #'@export
 #'
 WPLcorrection = function(Ts_mean,q_mean,cov_wTs,rhow_mean,cov_wrhow,rhoc_mean=NULL,cov_wrhoc=NULL,rhod_mean=NULL) {
+    mu=Runiversal()/Rd()/M_H2O() #molar mass ratio dry air / water vapor (= 1.607, "1.61" in Webb et al., 1980)
     if (is.null(rhoc_mean)) { #water vapor flux
-        return((1+1.61*q_mean)*(cov_wrhow+rhow_mean/Ts_mean*cov_wTs)) #with M_L/M_w = 1.61
+        return((1+mu*q_mean)*(cov_wrhow+rhow_mean/Ts_mean*cov_wTs)) #with mu = M_d/M_w
     } else { #other trace gas flux
         if (is.null(rhod_mean)) rhod_mean=rhoAir()-rhow_mean
         r_mean=rhow_mean/rhod_mean #mixing ratio of water vapor
-        return(cov_wrhoc+1.61*rhoc_mean/rhod_mean*cov_wrhow+(1+1.61*r_mean)*rhoc_mean/Ts_mean*cov_wTs)
+        return(cov_wrhoc+mu*rhoc_mean/rhod_mean*cov_wrhow+(1+mu*r_mean)*rhoc_mean/Ts_mean*cov_wTs)
     }
 }
 
@@ -566,8 +585,7 @@ shift2maxccf=function(var1,var2,maxlag=0,plot=FALSE) {
 	}
 	n=max(n1,n2)
 	#calc cross-correlation
-	notna=(!is.na(var1) & !is.na(var2))
-	cc=ccf(var1[notna],var2[notna],plot=FALSE)
+	cc=ccf(var1,var2,plot=FALSE,na.action=na.pass) #NAs are kept in place so that the time alignment of the samples is preserved
 	imax=which.max(abs(cc$acf)) #position of the maximum absolute cross-correlation (positive or negative)
 	maxcc=cc$acf[imax] #respective (signed) cross-correlation
 	lag=cc$lag[imax] #respective time lag
