@@ -10,7 +10,7 @@ suggest_avgtime_from_mrd(mrd_out)
 \item{mrd_out}{an object returned from \code{calc_mrd}}
 }
 \value{
-vector or scalar containing all zero crossing
+vector containing all zero crossings [s] of the (linearly interpolated) median MRD (empty if none)
 }
 \description{
 Suggested averaging time, i.e. first zero-crossing of MRD

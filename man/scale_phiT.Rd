@@ -9,7 +9,7 @@ scale_phiT(zeta, method = "SC2018")
 \arguments{
 \item{zeta}{stability parameter [-]}
 
-\item{method}{defining from which paper the scaling function should be used, default \code{method="K1994"} for Katul, 1994, other option \code{method="SC2018"} for Stiperski and Calaf, 2018}
+\item{method}{defining from which paper the scaling function should be used, default \code{method="SC2018"} for Stiperski and Calaf, 2018, other options \code{method="K1994"} for Katul, 1994 and \code{method="W1971"}}
 }
 \value{
 Phi_T

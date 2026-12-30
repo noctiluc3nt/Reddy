@@ -7,9 +7,9 @@
 calc_TPI(xi, yi, elevi, x, y, elev, dmax = 1000, mode = "cartesian")
 }
 \arguments{
-\item{xi}{x-coodinate of point of interest}
+\item{xi}{x-coordinate of point of interest}
 
-\item{yi}{y-coodinate of point of interest}
+\item{yi}{y-coordinate of point of interest}
 
 \item{elevi}{elevation of point of interest}
 
@@ -19,12 +19,12 @@ calc_TPI(xi, yi, elevi, x, y, elev, dmax = 1000, mode = "cartesian")
 
 \item{elev}{elevations (2-dimensional field)}
 
-\item{dmax}{maximum fetch distance considered}
+\item{dmax}{maximum fetch distance considered (same unit as x, y in cartesian mode, [m] in lonlat mode)}
 
 \item{mode}{either \code{mode="cartesian"} (default) or \code{mode="lonlat"} depending on whether (x, y) are in cartesian coordinates or representing longitude, latitude}
 }
 \value{
-TPI (with TPI>0 indicating exposure and TPI<0 shelter, i.e. elevation lower than everage)
+TPI (with TPI>0 indicating exposure and TPI<0 shelter, i.e. elevation lower than average)
 }
 \description{
 Calculates the topographic position index TPI (direction-independent)

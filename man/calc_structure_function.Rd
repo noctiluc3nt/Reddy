@@ -9,13 +9,13 @@ calc_structure_function(ts, order = 2)
 \arguments{
 \item{ts}{timeseries}
 
-\item{order}{order of the structure function, typically d = 2, 3, 4}
+\item{order}{order of the structure function, typically order = 2, 3, 4}
 }
 \value{
 structure function
 }
 \description{
-Calculates the structure function of given timeseries and given order, S := < (ts[t+dt], ts[t])^order >
+Calculates the structure function of given timeseries and given order, S := < |ts[t+dt] - ts[t]|^order > (dt = one time step)
 }
 \examples{
 ts=rnorm(100)

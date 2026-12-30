@@ -17,7 +17,7 @@ calc_cov(x, y, maxlag = 120)
 list containing the covariance cov(x,y), the maximized covariance and the lag
 }
 \description{
-Calculates cov(x,y)
+Calculates the covariance cov(x,y) and the covariance maximized with respect to the time lag between x and y
 }
 \examples{
 set.seed(5)

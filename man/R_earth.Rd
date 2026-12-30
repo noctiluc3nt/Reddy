@@ -7,6 +7,6 @@
 R_earth()
 }
 \description{
-Earth's radius
+Earth's (equatorial) radius [m]
 }
 \keyword{internal}

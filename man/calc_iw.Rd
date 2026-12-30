@@ -7,9 +7,9 @@
 calc_iw(w_sd, ws_mean)
 }
 \arguments{
-\item{w_sd}{standard deviation of vertical wind (w-wind)}
+\item{w_sd}{standard deviation of vertical wind (w-wind) [m/s]}
 
-\item{ws_mean}{horizontal wind speed}
+\item{ws_mean}{mean horizontal wind speed [m/s]}
 }
 \value{
 vertical turbulence intensity [-]
@@ -18,6 +18,6 @@ vertical turbulence intensity [-]
 Calculates vertical turbulence intensity \code{Iw = w_sd/ws_mean}
 }
 \examples{
-calc_iw(1,3) #unstable
+calc_iw(1,3)
 
 }

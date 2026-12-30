@@ -11,10 +11,10 @@ fit_respiration_temperature_relation(Reco, temp, Tref = 283.15)
 
 \item{temp}{temperature [K], timeseries corresponding to Reco}
 
-\item{Tref}{reference temperature [K], default \code{T_ref=283.15}}
+\item{Tref}{reference temperature [K], default \code{Tref=283.15}}
 }
 \value{
-non-linear fit (with nls) for the activation energy using the Arrhenius type-temperature model
+non-linear fit (\code{nls} object) of \code{R0} [mu mol CO2/(m^2 s)] (respiration at \code{Tref}) and \code{activation_energy} [J/mol] for the model R0*exp(-E/Runiversal*(1/temp-1/Tref))
 }
 \description{
 Fit Arrhenius-type temperature-respiration model, e.g. applied to fit for nighttime (when Reco = NEE) and use this further to estimate GPP

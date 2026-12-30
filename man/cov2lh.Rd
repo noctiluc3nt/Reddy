@@ -7,7 +7,7 @@
 cov2lh(cov_wq, rho = NULL)
 }
 \arguments{
-\item{cov_wq}{covariance cov(w,q) [m/s]}
+\item{cov_wq}{covariance cov(w,q) [kg/kg*m/s]}
 
 \item{rho}{density of air [kg/m^3] (optional)}
 }

@@ -14,10 +14,10 @@ calc_ogive(mrd, plot = TRUE, ...)
 \item{...}{arguments passed to plot function}
 }
 \value{
-ogive as list containing index, m, scale, time, ogive based on mean, and ogive based on median with quantiles q25, q75
+ogive as list containing index, m, scale, time [s], ogive based on mean, and ogive based on median with quantiles q25, q75
 }
 \description{
-Calculates Ogive from MRD spectram
+Calculates Ogive from MRD spectrum (cumulative sum of the MRD from the smallest scale up to each scale)
 }
 \examples{
 set.seed(5)

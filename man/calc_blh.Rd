@@ -7,7 +7,7 @@
 calc_blh(L, ustar, f)
 }
 \arguments{
-\item{L}{Obukhov length [m]}
+\item{L}{Obukhov length [m] (positive, stable stratification)}
 
 \item{ustar}{friction velocity [m/s]}
 
@@ -17,9 +17,9 @@ calc_blh(L, ustar, f)
 Boundary layer height estimation [m]
 }
 \description{
-Calculates boundary layer height estimate following Nieuwstadt, 1981
+Calculates boundary layer height estimate following Nieuwstadt, 1981 (valid for stable conditions only, i.e. \code{L>0})
 }
 \examples{
-calc_blh(-1,0.5,10^(-4))
+calc_blh(100,0.2,10^(-4))
 
 }

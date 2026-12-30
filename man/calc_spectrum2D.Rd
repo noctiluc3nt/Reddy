@@ -17,11 +17,11 @@ calc_spectrum2D(
 \arguments{
 \item{field}{two-dimensional input field}
 
-\item{xres}{spatial resolution in x-direction}
+\item{xres}{spatial resolution in x-direction [m]}
 
-\item{yres}{spatial resolution in y-direction, default \code{yres=NULL} meaning that the field is equidistant and \code{yres=xres} is used}
+\item{yres}{spatial resolution in y-direction [m], default \code{yres=NULL} meaning that the field is equidistant and \code{yres=xres} is used}
 
-\item{nbins}{number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. no further binning is applied (means number of bins equals half of length of input timeseries)}
+\item{nbins}{number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. \code{nbins=min(nx,ny)} is used}
 
 \item{method}{method used to calculate the spectrum, can be either FFT (fast Fourier transform) or DCT (discrete cosine transform), default FFT}
 
@@ -30,7 +30,7 @@ calc_spectrum2D(
 \item{...}{further arguments passed to plot function}
 }
 \value{
-binned wavenumber spectrum from 2D FFT or DCT
+data frame with columns wavenumber [1/m] and spectrum (binned median of the absolute value of the 2D transform)
 }
 \description{
 Calculates and plots turbulence spectrum (in space) calculated using FFT or DCT (and optionally bins it)

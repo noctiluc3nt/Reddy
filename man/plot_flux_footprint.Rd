@@ -17,17 +17,17 @@ plot_flux_footprint(
 \arguments{
 \item{ffp}{an object returned from \code{calc_flux_footprint_[method]}}
 
-\item{levels}{levels used for filled contour plot of footprint, default \code{levels=c(0,10^seq(-6,-3,0.1))}}
+\item{levels}{currently not used (kept for compatibility)}
 
 \item{mode}{can be either \code{mode="distance"} for plotting footprint relative to station location in cartesian coordinates or \code{mode="lonlat"} for plotting in (lon,lat)-coordinates}
 
 \item{version}{plot 2d or 1d flux footprint? default \code{version="2d"}}
 
-\item{xlim}{range of x-axis in plot}
+\item{xlim}{range of x-axis in plot (default for the 2d distance plot: c(-200,200))}
 
-\item{ylim}{range of y-axis in plot}
+\item{ylim}{range of y-axis in plot (default for the 2d distance plot: c(-200,200))}
 
-\item{...}{parameters passed to image.plot function}
+\item{...}{parameters passed to \code{plot} (1d version only)}
 }
 \value{
 no return

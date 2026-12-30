@@ -4,12 +4,12 @@
 \alias{pres2height}
 \title{Converts pressure to height (using barometric formula)}
 \usage{
-pres2height(pres, pres0 = 101315, temp0 = 288.15)
+pres2height(pres, pres0 = 101325, temp0 = 288.15)
 }
 \arguments{
 \item{pres}{pressure [Pa]}
 
-\item{pres0}{reference pressure, scalar [Pa], default \code{pres0=101315}}
+\item{pres0}{reference pressure, scalar [Pa], default \code{pres0=101325}}
 
 \item{temp0}{reference temperature, scalar [K], default \code{temp0=288.15}}
 }

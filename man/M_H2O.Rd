@@ -7,6 +7,6 @@
 M_H2O()
 }
 \description{
-Molar mass of water
+Molar mass of water [kg/mol]
 }
 \keyword{internal}

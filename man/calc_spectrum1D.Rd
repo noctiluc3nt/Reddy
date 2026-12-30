@@ -19,7 +19,7 @@ calc_spectrum1D(
 
 \item{tres}{time resolution [s] of the given timeseries, default \code{tres=0.05} for 20 Hz}
 
-\item{nbins}{number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. no further binning is applied (means number of bins equals half of length of input timeseries)}
+\item{nbins}{number of bins used to average the spectrum, default \code{nbins=NULL}, i.e. no further binning is applied (means that no binning is applied and the number of bins equals the number of unbinned spectral estimates)}
 
 \item{method}{method used to calculate the spectrum, can be either FFT (fast Fourier transform) or DCT (discrete cosine transform), default FFT}
 
@@ -30,7 +30,7 @@ calc_spectrum1D(
 \item{...}{further arguments passed to plot function}
 }
 \value{
-binned frequency spectrum from 1D FFT
+data frame with columns frequency [1/s] and spectrum (amplitude spectrum in units of ts, binned if \code{nbins} is given); note that the FFT amplitudes are normalised by the series length whereas the DCT coefficients are orthonormal (not comparable in magnitude)
 }
 \description{
 Calculates and plots turbulence spectrum (in time) calculated using FFT (and optionally bins it)

@@ -9,7 +9,7 @@ count_spikes(ts, thresholds = c(NA, NA))
 \arguments{
 \item{ts}{time series}
 
-\item{thresholds}{vector with lower and upper threshold, e.g. c(0,10)}
+\item{thresholds}{vector with lower and upper threshold, e.g. c(0,10), \code{NA} means that the respective bound is not used}
 }
 \value{
 number of spikes in timeseries (i.e. values lower than lower threshold and higher than upper threshold)

@@ -12,7 +12,7 @@ calc_k2d(kx, ky)
 \item{ky}{wavenumber in y-direction}
 }
 \value{
-total spatial (horizontal) wavenumber k
+matrix (length(kx) x length(ky)) with the total spatial (horizontal) wavenumber k
 }
 \description{
 Calculates 2d (horizontal) wavenumber matrix from kx, ky

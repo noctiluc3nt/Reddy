@@ -10,6 +10,6 @@ Lv(temp = NULL)
 \item{temp}{temperature [K] (optional)}
 }
 \description{
-latent heat of vaporization [J/kg]
+latent heat of vaporization [J/kg]; without \code{temp} the (constant) value at 100 degC (2264.7 kJ/kg), with \code{temp} the temperature-dependent value (3147.5-2.37*temp) kJ/kg
 }
 \keyword{internal}

@@ -10,8 +10,8 @@ get_amplitude_resolution(ts)
 \item{ts}{time series}
 }
 \value{
-number of different values in time series
+number of different non-missing values in time series (\code{NA} values are not counted)
 }
 \description{
-Gives amplitude resolution of time series (i.e. number of different values in time series)
+Gives amplitude resolution of time series (i.e. number of different non-missing values in time series)
 }

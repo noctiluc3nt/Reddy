@@ -24,9 +24,9 @@ calc_flux_footprint_climatology(
 \arguments{
 \item{zm}{measurement height [m]}
 
-\item{ws_mean}{mean horizontal wind speed [m/s] (alternatively you can also use \code{z0})}
+\item{ws_mean}{mean horizontal wind speed [m/s], timeseries (alternatively you can also use \code{z0}); scalars are recycled}
 
-\item{wd_mean}{mean wind direction [deg] (used to rotate flux footprint, optional)}
+\item{wd_mean}{mean wind direction [deg] (meteorological convention, see \code{calc_flux_footprint_Kljun2015}), timeseries (used to rotate flux footprint, optional)}
 
 \item{L}{Obukhov length [m]}
 
@@ -40,25 +40,25 @@ calc_flux_footprint_climatology(
 
 \item{contours}{which contour lines should be calculated? default: \code{contours=seq(0.9,0.1,-0.1)}}
 
-\item{nres}{resolution (scalar) (default: \code{nres=1000})}
+\item{nres}{number of grid cells (scalar, even) of the common grid (default: \code{nres=1000}); the grid ranges from \code{-nres/2*dx} to \code{nres/2*dx}}
 
 \item{method}{method used to calculate FFP: can be either \code{method="Kljun2015"} (default) or \code{method="KM2001"}}
 
-\item{dx}{horizontal resolution [m] (dx = dy)}
+\item{dx}{horizontal resolution [m] (dx = dy) of the common grid (default: \code{dx=1})}
 
 \item{plot}{logical, should the flux footprint be plotted? default \code{plot=TRUE}}
 
-\item{...}{paraemters passed to image.plot function}
+\item{...}{parameters passed to \code{plot_flux_footprint}}
 }
 \value{
-list containing all relevant flux footprint information
+list containing the flux footprint climatology: \code{x}, \code{y} [m], \code{f2d} [1/m^2] (mean of the normalized record footprints, \code{f2d[i,j]} belongs to \code{(x[i],y[j])}), \code{xcontour}, \code{ycontour}, \code{contour_levels}
 }
 \description{
-Calculates the Flux-Footprint Parametrization (FFP) according to Kljun et al., 2015
+Calculates the climatology of the Flux-Footprint Parametrization (FFP), i.e. the average of the footprints of all records, according to Kljun et al., 2015 or Kormann and Meixner, 2001
 }
 \examples{
 nit=2
-#ffp=calc_flux_footprint_climatology(zm=20,ws_mean=rep(2,nit),blh=rep(200,nit),L=rep(-1.5,nit),
-#          v_sd=rep(0.6,nit),ustar=rep(0.4,nit),contours=0.8,wd_mean=c(50,240)) #todo
+ffp=calc_flux_footprint_climatology(zm=20,ws_mean=rep(2,nit),blh=rep(200,nit),L=rep(-1.5,nit),
+         v_sd=rep(0.6,nit),ustar=rep(0.4,nit),contours=0.8,wd_mean=c(50,240),plot=FALSE)
 
 }

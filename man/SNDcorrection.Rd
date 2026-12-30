@@ -27,7 +27,7 @@ SNDcorrection(
 
 \item{cov_vw}{cov(v,w) [m^2/s^2]}
 
-\item{cov_wTs}{cov(Ts,w) [K*m/s] (buoyancy flux)}
+\item{cov_wTs}{cov(w,Ts) [K*m/s] (buoyancy flux)}
 
 \item{cov_qw}{cov(q,w) [kg/kg*m/s] (optional)}
 

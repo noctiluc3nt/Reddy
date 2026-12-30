@@ -22,7 +22,7 @@ plot_quadrant_analysis(
 
 \item{do_normalization}{should the values be normalized? i.e. \code{(x-mean(x))/sd(x)}, default: \code{do_normalization=TRUE}}
 
-\item{hole_sizes}{vector containing desired hole sizes (integers >= 0), default: \code{hole_sizes=c(1,2)}}
+\item{hole_sizes}{vector containing desired hole sizes (integers >= 0), default: \code{hole_sizes=c(1,2,3)}}
 
 \item{plot_kde2d}{should the contour lines of the 2d kernel density estimation be plotted? default \code{plot_kde2d = TRUE}}
 

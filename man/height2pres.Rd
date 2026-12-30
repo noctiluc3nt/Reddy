@@ -2,22 +2,22 @@
 % Please edit documentation in R/model-utils.R
 \name{height2pres}
 \alias{height2pres}
-\title{Converts height ot pressure}
+\title{Converts height to pressure}
 \usage{
-height2pres(height, pres0 = 101315, temp0 = 273.15)
+height2pres(height, pres0 = 101325, temp0 = 288.15)
 }
 \arguments{
 \item{height}{height/elevation [m]}
 
-\item{pres0}{surface pressure [Pa], default \code{pres0=101315}}
+\item{pres0}{surface pressure [Pa], default \code{pres0=101325}}
 
-\item{temp0}{reference temperature [k], default \code{temp0=273.15}}
+\item{temp0}{reference temperature [K], default \code{temp0=288.15}}
 }
 \value{
 pressure [Pa] (at the given height levels)
 }
 \description{
-Converts physical height to pressure based on given surface pressure and temperature
+Converts physical height to pressure based on given surface pressure and temperature (inverse of \code{pres2height})
 }
 \examples{
 height2pres(c(10,100,1000),pres0=99900)

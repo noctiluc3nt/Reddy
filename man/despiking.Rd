@@ -9,7 +9,8 @@ despiking(
   thresholds = c(NA, NA),
   mad_factor = 10,
   threshold_skewness = 2,
-  threshold_kurtosis = 8
+  threshold_kurtosis = 8,
+  remove_block = TRUE
 )
 }
 \arguments{
@@ -22,12 +23,14 @@ despiking(
 \item{threshold_skewness}{threshold for skewness test, default \code{threshold_skewness = 2}}
 
 \item{threshold_kurtosis}{threshold for kurtosis test, default \code{threshold_kurtosis = 8}}
+
+\item{remove_block}{logical, should the entire time series be set to \code{NA} if the skewness/kurtosis test fails? default \code{TRUE}; if \code{FALSE} the data are kept and only a message is given (the point-wise tests (1) and (2) are applied anyway)}
 }
 \value{
 despiked timeseries
 }
 \description{
-Applies (up to) three despiking methods based on (1) pre-defined thresholds, (2) median deviation (MAD) test and (3) skewness and kurtosis
+Applies (up to) three despiking methods based on (1) pre-defined thresholds, (2) median absolute deviation (MAD) test and (3) skewness and kurtosis
 }
 \examples{
 set.seed(5)

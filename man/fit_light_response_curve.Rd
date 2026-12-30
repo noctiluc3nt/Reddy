@@ -7,12 +7,12 @@
 fit_light_response_curve(NEE, PAR)
 }
 \arguments{
-\item{NEE}{net ecosystem respiration [mu mol CO2/(m^2 s)] (during daytime), timeseries}
+\item{NEE}{net ecosystem exchange [mu mol CO2/(m^2 s)] (during daytime), timeseries}
 
 \item{PAR}{PAR (or shortwave incoming radiation) [mu mol photons/(m^2 s)], timeseries corresponding to NEE}
 }
 \value{
-non-linear fit (with nls) for the light-response curve
+non-linear fit (\code{nls} object) of \code{Reco}, \code{alpha}, \code{Amax} for the model NEE = Reco-(alpha*PAR*Amax)/(alpha*PAR+Amax)
 }
 \description{
 Fit light-response curve (rectangular-hyperbola) of NEE based on PAR (for daytime conditions)

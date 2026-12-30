@@ -15,5 +15,5 @@ fit_sigmoid_ogive(x, y)
 fit of sigmoid curve (\code{nls}-object)
 }
 \description{
-Fits a sigmoid curve of the form L/(1+exp(-k*(x-x0)) (with: L: upper asymptote, k: slope, x0: midpoint) to an ogive
+Fits a sigmoid curve of the form L2+(L1-L2)/(1+exp(-k*(x-x0))) (with: L1: upper asymptote, L2: lower asymptote, k: slope, x0: midpoint) to an ogive
 }

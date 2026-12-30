@@ -19,7 +19,7 @@ calc_distance(lon1, lat1, lon2, lat2)
 distance between two points [m]
 }
 \description{
-Calculates distance between two (lon, lat)-points on a spheroid
+Calculates distance between two (lon, lat)-points on a sphere (haversine formula, sphere radius \code{R_earth()}, i.e. the equatorial radius)
 }
 \examples{
 calc_distance(8,60,8,61)

@@ -7,9 +7,9 @@
 calc_gustfactor(ws_max, ws_mean)
 }
 \arguments{
-\item{ws_max}{wind speed [m/s]}
+\item{ws_max}{wind speed maximum [m/s]}
 
-\item{ws_mean}{wind speed maximum [m/s]}
+\item{ws_mean}{mean wind speed [m/s]}
 }
 \value{
 gust factor [-]

@@ -7,6 +7,6 @@
 M_CO2()
 }
 \description{
-Molar mass of carbon dioxide
+Molar mass of carbon dioxide [kg/mol]
 }
 \keyword{internal}

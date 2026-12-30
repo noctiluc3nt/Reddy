@@ -7,18 +7,18 @@
 calc_dshear(cov_uw, cov_vw)
 }
 \arguments{
-\item{cov_uw}{covariance cov(u,w)}
+\item{cov_uw}{covariance cov(u,w) [m^2/s^2]}
 
-\item{cov_vw}{covariance cov(v,w)}
+\item{cov_vw}{covariance cov(v,w) [m^2/s^2]}
 }
 \value{
 angle that describes the impact of directional shear [deg]
 }
 \description{
-Calculates a measure for directional shear alpha_uw = arctan(cov(v,w)/cov(u,w))
+Calculates a measure for directional shear alpha_uw = atan2(cov(v,w),cov(u,w)) in [0,360), i.e. 180 deg if there is no shear and cov(u,w)<0
 }
 \examples{
-calc_dshear(-0.5,0) #no shear
+calc_dshear(-0.5,0) #no shear: 180 deg (cov_uw<0, atan2 convention)
 calc_dshear(-0.5,-0.1)
 
 }

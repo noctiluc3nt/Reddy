@@ -7,11 +7,11 @@
 calc_var(u_sd, v_sd, w_sd)
 }
 \arguments{
-\item{u_sd}{standard deviation of streamwise wind (u-wind)}
+\item{u_sd}{standard deviation of streamwise wind (u-wind) [m/s]}
 
-\item{v_sd}{standard deviation of crosswise wind (v-wind)}
+\item{v_sd}{standard deviation of crosswise wind (v-wind) [m/s]}
 
-\item{w_sd}{standard deviation of vertical wind (w-wind)}
+\item{w_sd}{standard deviation of vertical wind (w-wind) [m/s]}
 }
 \value{
 velocity aspect ratio [-]

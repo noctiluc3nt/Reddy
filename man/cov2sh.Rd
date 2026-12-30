@@ -15,5 +15,5 @@ cov2sh(cov_wT, rho = NULL)
 sensible heat flux [W/m^2]
 }
 \description{
-Converts cov(T,w) to sensible heat flux SH
+Converts cov(w,T) to sensible heat flux SH
 }

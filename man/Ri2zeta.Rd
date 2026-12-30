@@ -9,7 +9,7 @@ Ri2zeta(Ri, gradient_method = "bulk")
 \arguments{
 \item{Ri}{Richardson number [-] (bulk or gradient, see argument \code{gradient_method})}
 
-\item{gradient_method}{method to calculate vertical gradient, either \code{method="bulk"} for surface to atmosphere or \code{method="gradient"} for two atmospheric levels}
+\item{gradient_method}{method to calculate vertical gradient, either \code{gradient_method="bulk"} for surface to atmosphere or \code{gradient_method="gradient"} for two atmospheric levels}
 }
 \value{
 stability parameter zeta [-]

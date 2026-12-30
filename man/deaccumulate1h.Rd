@@ -17,3 +17,6 @@ vector or array hourly deaccumulated (same dimension as input)
 \description{
 hourly deaccumulation, e.g. for fluxes from model output
 }
+\details{
+the first time step is not deaccumulated, only multiplied by \code{factor}
+}

@@ -7,6 +7,6 @@
 g()
 }
 \description{
-gravitational accelaration [m/s^2]
+gravitational acceleration [m/s^2] (9.8062 m/s^2)
 }
 \keyword{internal}

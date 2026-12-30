@@ -15,7 +15,7 @@ ah2rh(ah, temp)
 relative humidity [percent]
 }
 \description{
-Calculates absolute humidity from relative humidity and temperature
+Calculates relative humidity from absolute humidity and temperature
 }
 \examples{
 ah2rh(0.005,273)

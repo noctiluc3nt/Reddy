@@ -19,5 +19,5 @@ find_closest_grid_point(lons, lats, lon_loc, lat_loc)
 array index of lons, lats that represents the closest grid point to lon_loc, lat_loc
 }
 \description{
-Finds the closest grid point from a given point (lon_loc, lat_loc) to a given grid (lons,lats)
+Finds the closest grid point from a given point (lon_loc, lat_loc) to a given grid (lons,lats) based on the Euclidean distance in degrees (cos(lat) is not considered)
 }

@@ -7,15 +7,15 @@
 calc_tempprofile(zs, Tstar, z0H = 1e-04, d = 0, zeta = 0, T0 = 273.15)
 }
 \arguments{
-\item{zs}{scalar or vector, heights [m] at which the horizontal wind speed should be calculate}
+\item{zs}{scalar or vector, heights [m] at which the temperature should be calculated}
 
 \item{Tstar}{temperature scale [K], e.g. \code{Tstar = -cov_wT/ustar}}
 
-\item{z0H}{surface roughness length for heat [m], default \code{z0=0.0001}}
+\item{z0H}{surface roughness length for heat [m], default \code{z0H=0.0001}}
 
 \item{d}{displacement height [m], optional, default \code{d=0} (i.e. no displacement)}
 
-\item{zeta}{stability parameter [-] to correct for stability effects, default \code{zeta=0} (i.e. no stability correction, resulting in classical logarithmic wind profile)}
+\item{zeta}{stability parameter [-] to correct for stability effects, default \code{zeta=0} (i.e. no stability correction, resulting in a logarithmic temperature profile)}
 
 \item{T0}{reference temperature [K], default \code{T0=273.15}}
 }
@@ -23,7 +23,7 @@ calc_tempprofile(zs, Tstar, z0H = 1e-04, d = 0, zeta = 0, T0 = 273.15)
 data frame containing the requested heights \code{zs} and the calculated temperature [K] there
 }
 \description{
-Calculates vertical profile of horizontal wind speed following Monin-Obukhov similarity theory
+Calculates vertical profile of temperature following Monin-Obukhov similarity theory
 }
 \examples{
 zs=seq(1,100)

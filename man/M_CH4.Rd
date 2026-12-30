@@ -7,6 +7,6 @@
 M_CH4()
 }
 \description{
-Molar mass of methane
+Molar mass of methane [kg/mol]
 }
 \keyword{internal}

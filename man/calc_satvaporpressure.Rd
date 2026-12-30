@@ -13,7 +13,7 @@ calc_satvaporpressure(temp)
 E_s, saturation vapor pressure over water [Pa]
 }
 \description{
-Calculates the saturation vapor pressure over water for given temperature and pressure
+Calculates the saturation vapor pressure over water for given temperature (Magnus-type formula, Alduchov and Eskridge, 1996)
 }
 \examples{
 calc_satvaporpressure(273)

@@ -7,9 +7,9 @@
 calc_Ri(T1, T2, U1, U2, dz)
 }
 \arguments{
-\item{T1}{temperature at the lower level [K]}
+\item{T1}{temperature at the lower level [K] (potential temperature if available)}
 
-\item{T2}{temperature at the upper level [K]}
+\item{T2}{temperature at the upper level [K] (potential temperature if available)}
 
 \item{U1}{wind speed at the lower level [m/s]}
 

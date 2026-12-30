@@ -14,7 +14,7 @@ accumulate_timeseries(var, tres1 = 0.05, tres2 = c(1, 10, 30) * 60)
 \item{tres2}{desired time resolution(s) [s] of the averaged timeseries (scalar or vector), default \code{tres2 = c(1,10,30)*60} (for 1, 10 and 30 minutes)}
 }
 \value{
-list containing mean and standard deviation of the timeseries for the desired time interval(s)
+list containing mean, sd, max, min, median and sum of the timeseries for the desired time interval(s) (one element per interval), the averaging time in minutes and the number of averaged values
 }
 \description{
 accumulating/averaging of a timeseries

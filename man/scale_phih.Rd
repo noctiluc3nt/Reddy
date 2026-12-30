@@ -9,7 +9,7 @@ scale_phih(zeta, method = "ecmwf")
 \arguments{
 \item{zeta}{stability parameter [-]}
 
-\item{method}{defining from which paper the scaling function should be used, default \code{method="ecmwf"} for for the ones used in ECMWF-IFS, other options: \code{method="B1971"} for Businger et al., 1971, and \code{DH1970} for Dyer and Hicks, 1970}
+\item{method}{defining from which paper the scaling function should be used, default \code{method="ecmwf"} for the ones used in ECMWF-IFS, other options: \code{method="B1971"} for Businger et al., 1971, and \code{DH1970} for Dyer and Hicks, 1970}
 }
 \value{
 Phi_h

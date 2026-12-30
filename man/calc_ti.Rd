@@ -7,11 +7,11 @@
 calc_ti(u_sd, v_sd, ws_mean)
 }
 \arguments{
-\item{u_sd}{standard deviation of streamwise wind (u-wind)}
+\item{u_sd}{standard deviation of streamwise wind (u-wind) [m/s]}
 
-\item{v_sd}{standard deviation of crosswise wind (v-wind)}
+\item{v_sd}{standard deviation of crosswise wind (v-wind) [m/s]}
 
-\item{ws_mean}{horizontal wind speed}
+\item{ws_mean}{mean horizontal wind speed [m/s]}
 }
 \value{
 horizontal turbulence intensity [-]

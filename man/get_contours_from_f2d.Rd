@@ -4,7 +4,7 @@
 \alias{get_contours_from_f2d}
 \title{Get contours from 2D flux footprint matrix}
 \usage{
-get_contours_from_f2d(x, y, fmat, contours = seq(0, 0.9, 0.1))
+get_contours_from_f2d(x, y, fmat, contours = seq(0.9, 0.1, -0.1))
 }
 \arguments{
 \item{x}{x-coordinate (vector)}
@@ -13,10 +13,10 @@ get_contours_from_f2d(x, y, fmat, contours = seq(0, 0.9, 0.1))
 
 \item{fmat}{2D flux footprint (matrix/array with the dimensions matching nx x ny)}
 
-\item{contours}{which contours? default \code{contours=seq(0,0.9,0.1)}}
+\item{contours}{which contours (fractions of the total footprint)? default \code{contours=seq(0.9,0.1,-0.1)}. The contour level of fraction p is the footprint value for which the cumulative sum of the sorted footprint (times cell area) is closest to p}
 }
 \value{
-list with x- and y-coordinates of the contours
+list with \code{xcont}, \code{ycont} (lists with the x- and y-coordinates of the contours, one vector per level, several pieces separated by NA) and \code{contour_levels}
 }
 \description{
 Calculates contours for given flux footprint

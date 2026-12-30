@@ -7,7 +7,7 @@
 calc_windprofile(zs, ustar, z0 = 1e-04, d = 0, zeta = 0)
 }
 \arguments{
-\item{zs}{scalar or vector, heights [m] at which the horizontal wind speed should be calculate}
+\item{zs}{scalar or vector, heights [m] at which the horizontal wind speed should be calculated}
 
 \item{ustar}{friction velocity [m/s]}
 

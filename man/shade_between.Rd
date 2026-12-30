@@ -7,13 +7,13 @@
 shade_between(x1, x2, f1, f2, ...)
 }
 \arguments{
-\item{x1}{x-coordintes of f1}
+\item{x1}{x-coordinates of f1}
 
-\item{x2}{x-coordintes of f2}
+\item{x2}{x-coordinates of f2}
 
-\item{f1}{y-coordintes of f1}
+\item{f1}{y-coordinates of f1}
 
-\item{f2}{y-coordintes of f2}
+\item{f2}{y-coordinates of f2}
 
 \item{...}{arguments passed to plot function}
 }

@@ -7,6 +7,6 @@
 Runiversal()
 }
 \description{
-ideal gas constant [J/(mol*K)]
+universal gas constant [J/(mol*K)]
 }
 \keyword{internal}

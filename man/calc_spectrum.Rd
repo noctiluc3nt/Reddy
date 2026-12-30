@@ -2,7 +2,7 @@
 % Please edit documentation in R/spectrum.R
 \name{calc_spectrum}
 \alias{calc_spectrum}
-\title{Spectrum of timeseries by wrapping rbase::spectrum()}
+\title{Spectrum of timeseries by wrapping stats::spectrum()}
 \usage{
 calc_spectrum(ts, nbins = 100, plot = TRUE, na.rm = TRUE)
 }
@@ -16,10 +16,10 @@ calc_spectrum(ts, nbins = 100, plot = TRUE, na.rm = TRUE)
 \item{na.rm}{should NA values be removed from the timeseries? default \code{na.rm=TRUE}}
 }
 \value{
-binned spectrum
+matrix with two columns: log10 of the (upper) bin edges of the frequency [log10(1/sample), i.e. cycles per sample, no time resolution is used] and the binned (median) spectrum (periodogram as returned by \code{stats::spectrum})
 }
 \description{
-Calculates and plots the averaged turbulence spectrum (as wrapper of rbase::spectrum)
+Calculates and plots the averaged turbulence spectrum (as wrapper of stats::spectrum)
 }
 \examples{
 set.seed(5)

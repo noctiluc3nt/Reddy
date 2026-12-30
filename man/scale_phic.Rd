@@ -4,7 +4,7 @@
 \alias{scale_phic}
 \title{Scaling function for passive scalar concentrations Phi_C}
 \usage{
-scale_phic(zeta, C = 0.09, method = "K1994")
+scale_phic(zeta, C = 0.95, method = "K1994")
 }
 \arguments{
 \item{zeta}{stability parameter [-]}

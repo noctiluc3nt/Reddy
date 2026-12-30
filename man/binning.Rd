@@ -11,7 +11,7 @@ binning(var1, var2, bins)
 
 \item{var2}{vector, variable used for the binning}
 
-\item{bins}{vector, providing the intervals of the bins of \code{var2}}
+\item{bins}{vector, providing the intervals of the bins of \code{var2} (a bin includes its lower and excludes its upper edge)}
 }
 \value{
 matrix of dimension (\code{length(bins)-1,4}) with columns representing mean, median, q25, q75

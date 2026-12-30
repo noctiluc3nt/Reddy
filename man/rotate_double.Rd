@@ -20,6 +20,6 @@ list containing the wind in a natural coordinate system (streamwise, crosswise, 
 Double rotation (i.e., sonic coordinate system will be aligned with streamlines)
 }
 \examples{
-wind_rotated=rotate_double(4,3,1) #double rotation can be applied instantenously
+wind_rotated=rotate_double(4,3,1) #double rotation can be applied instantaneously
 
 }

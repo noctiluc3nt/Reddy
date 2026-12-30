@@ -11,12 +11,12 @@ get_ffp_area(fmat, alpha = 0.8, dx = 1, dy = 1)
 
 \item{alpha}{threshold for area calculation, default \code{alpha=0.8} for taking the 80 percent contour line as boundary for flux footprint area}
 
-\item{dx}{x-resolution [m]}
+\item{dx}{x-resolution [m] (grid spacing of \code{fmat}; the Kljun2015 grid is not 1 m, use e.g. \code{median(diff(ffp$x))})}
 
 \item{dy}{y-resolution [m]}
 }
 \value{
-flux footprint area [m^2]
+flux footprint area [m^2] (NA if \code{alpha} is not reached); NA values of \code{fmat} are treated as 0
 }
 \description{
 Calculates flux footprint area

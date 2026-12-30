@@ -15,7 +15,7 @@ calc_Tv(temp, q)
 virtual temperature [K]
 }
 \description{
-Calculates virtual temperature for given temperature and specific humidity (mixing ratio)
+Calculates virtual temperature for given temperature and specific humidity
 }
 \examples{
 calc_Tv(273,0) #no difference

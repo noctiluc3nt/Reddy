@@ -4,12 +4,23 @@
 \alias{calc_Sx}
 \title{Calculates the slope-based direction-dependent terrain parameter Sx that indicates the degree of shelter or exposure of a point of interest from a given digital elevation model, according to Winstral and Marks, 2002}
 \usage{
-calc_Sx(xi, yi, elevi, x, y, elev, wd, dmax = 1000, mode = "cartesian")
+calc_Sx(
+  xi,
+  yi,
+  elevi,
+  x,
+  y,
+  elev,
+  wd,
+  dmax = 1000,
+  mode = "cartesian",
+  dwd = 15
+)
 }
 \arguments{
-\item{xi}{x-coodinate of point of interest}
+\item{xi}{x-coordinate of point of interest}
 
-\item{yi}{y-coodinate of point of interest}
+\item{yi}{y-coordinate of point of interest}
 
 \item{elevi}{elevation of point of interest}
 
@@ -19,14 +30,16 @@ calc_Sx(xi, yi, elevi, x, y, elev, wd, dmax = 1000, mode = "cartesian")
 
 \item{elev}{elevations (2-dimensional field)}
 
-\item{wd}{wind direction}
+\item{wd}{wind direction [deg] (meteorological convention: direction the wind is coming from, clockwise from north)}
 
-\item{dmax}{maximum fetch distance considered}
+\item{dmax}{maximum fetch distance considered (same unit as x, y in cartesian mode, [m] in lonlat mode)}
 
 \item{mode}{either \code{mode="cartesian"} (default) or \code{mode="lonlat"} depending on whether (x, y) are in cartesian coordinates or representing longitude, latitude}
+
+\item{dwd}{half-width of the upwind sector [deg] around \code{wd} in which grid points are considered, default \code{dwd=15}}
 }
 \value{
-Sx (with Sx>0 indicating shelter and Sx<0 exposure)
+Sx (with Sx>0 indicating shelter and Sx<0 exposure; NA if no grid point lies in the upwind sector)
 }
 \description{
 Calculates the slope-based direction-dependent terrain parameter Sx from a digital elevation model

@@ -9,10 +9,10 @@ fftfreq(n, res = 1)
 \arguments{
 \item{n}{length}
 
-\item{res}{spatial resolution (default: \code{res=1})}
+\item{res}{resolution (sample spacing, default: \code{res=1})}
 }
 \value{
-vector of length n containing FFT frequencies
+vector of length n containing FFT frequencies [1/res]
 }
 \description{
 Returns FFT sampling frequencies (R version of the function fft.fftfreq in numpy)

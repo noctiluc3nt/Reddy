@@ -11,15 +11,16 @@ WPLcorrection(
   rhow_mean,
   cov_wrhow,
   rhoc_mean = NULL,
-  cov_wrhoc = NULL
+  cov_wrhoc = NULL,
+  rhod_mean = NULL
 )
 }
 \arguments{
-\item{Ts_mean}{temperature [K] (sonic temperature or corrected temperature)}
+\item{Ts_mean}{air temperature [K] (the actual temperature, e.g. from \code{Ts2T}, is preferable to the sonic temperature)}
 
-\item{q_mean}{specific humidity [kg/kg]}
+\item{q_mean}{mass mixing ratio of water vapor rhow/rhod [kg/kg] (\code{sigma} in Webb et al., 1980; specific humidity is a close approximation)}
 
-\item{cov_wTs}{covariance cov(w,Ts) [m/s*K]}
+\item{cov_wTs}{covariance cov(w,T) [m/s*K] (preferably the SND-corrected sensible heat covariance)}
 
 \item{rhow_mean}{measured water vapor density [kg/m^3]}
 
@@ -28,10 +29,12 @@ WPLcorrection(
 \item{rhoc_mean}{measured trace gas density [kg/m^3] (only if WPL-correction should be applied to another flux, e.g. CO2 flux, default \code{NULL})}
 
 \item{cov_wrhoc}{covariance cov (w,rhoc) [m/s*kg/m^3] (only if WPL-correction should be applied to another flux, e.g. CO2 flux, default \code{NULL})}
+
+\item{rhod_mean}{dry air density [kg/m^3] (only used for the trace gas flux), default \code{NULL} for using \code{rhoAir()-rhow_mean}}
 }
 \value{
-WPL correction of respective flux
+WPL correction of respective flux [kg/(m^2*s)]
 }
 \description{
-WPL correction: density correction for trace gas fluxes (i.e., converts volume- to mass-related quantity)
+WPL correction (Webb et al., 1980): density correction for trace gas fluxes (i.e., converts volume- to mass-related quantity). The returned flux is a mass flux [kg/(m^2*s)], i.e. it must not be multiplied by the air density again (e.g., via \code{cov2cf} or \code{cov2lh}); the latent heat flux follows from multiplication with \code{Lv()}.
 }

@@ -11,7 +11,7 @@ calc_flux_intermittency(ts1, ts2 = NULL, nsub = 6000)
 
 \item{ts2}{timeseries 2 (optional), if the flux should be calculated based on \code{ts1*ts2} (default \code{ts2=NULL}, i.e. \code{ts2} is not used)}
 
-\item{nsub}{number of elements used for subsampling, default \code{nsub=6000}, which corrosponds to 5 minutes of measurements from 20 Hz sampled half-hour (containing 30*60*20 = 36000 measurements)}
+\item{nsub}{number of elements used for subsampling, default \code{nsub=6000}, which corresponds to 5 minutes of measurements from 20 Hz sampled half-hour (containing 30*60*20 = 36000 measurements)}
 }
 \value{
 flux intermittency [-]

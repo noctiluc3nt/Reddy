@@ -26,11 +26,11 @@ plot_seb(
 
 \item{lw_out}{outgoing longwave radiation [W/m^2] (as vector of time)}
 
-\item{sh}{sensible heat flux [W/m^2] (as vector of time) -- if measured}
+\item{sh}{sensible heat flux [W/m^2] (as vector of time, positive upward) -- if measured, otherwise assumed to be 0}
 
-\item{lh}{latent heat flux [W/m^2] (as vector of time) -- if measured}
+\item{lh}{latent heat flux [W/m^2] (as vector of time, positive upward) -- if measured, otherwise assumed to be 0}
 
-\item{gh}{ground heat flux [W/m^2] (as vector of time) -- if measured}
+\item{gh}{ground heat flux [W/m^2] (as vector of time, positive into the ground) -- if measured, otherwise assumed to be 0}
 
 \item{time_vector}{times used as x-axis labels (optional)}
 

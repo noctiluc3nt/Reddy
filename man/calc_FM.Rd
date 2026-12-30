@@ -9,10 +9,10 @@ calc_FM(Ri, method = "LTG")
 \arguments{
 \item{Ri}{bulk Richardson number [-]}
 
-\item{method}{defining from which paper the stability correction function should be used, default \code{method="LTG"} for the ones used in HARMONIE-AROME, other options: \code{method="L1979"} for Louis, 1979, \code{method="LTGrevised"} for Viterbo et al, 1999, \code{method="UKMO"} for UK MetOffice}
+\item{method}{defining from which paper the stability correction function should be used, default \code{method="LTG"} for the ones used in HARMONIE-AROME, other options: \code{method="L1979"} for Louis, 1979, \code{method="LTGrevised"} for Viterbo et al, 1999, \code{method="UKMO"} for UK MetOffice, \code{method="G1988"} (or \code{"BD"}) for Geleyn, 1988 / Businger-Dyer (1/(1+5 zeta)) and \code{method="D1991"} for Duynkerke, 1991; the G1988/D1991 variants convert Ri to zeta with \code{Ri2zeta()} and are only valid for Ri < 0.2}
 }
 \value{
-FM
+FM, or \code{NULL} with a warning if the method is not available
 }
 \description{
 stability correction function FM -- so far for stable conditions only (Ri > 0)
@@ -20,6 +20,6 @@ stability correction function FM -- so far for stable conditions only (Ri > 0)
 \examples{
 calc_FM(0.1)
 calc_FM(0.1,method="L1979")
-calc_FM(-0.1,method="UKMO")
+calc_FM(0.1,method="UKMO")
 
 }

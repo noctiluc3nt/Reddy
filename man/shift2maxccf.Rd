@@ -16,14 +16,14 @@ shift2maxccf(var1, var2, maxlag = 0, plot = FALSE)
 \item{plot}{logical, should the cross-correlation be plotted? default \code{plot = FALSE}}
 }
 \value{
-a list containing the timeseries \code{var1} and \code{var2} after shifting to the maximum cross-correlation and the lag
+a list containing the timeseries \code{var1_shifted} and \code{var2_shifted} (both of length \code{n+abs(lag)}, padded with \code{NA}) after shifting to the maximum cross-correlation and the \code{lag} [samples]
 }
 \description{
-Shifts two timeseries to match their maximum cross-correlation (can be used e.g. for lag-time correction)
+Shifts two timeseries to match their maximum (absolute) cross-correlation (can be used e.g. for lag-time correction). A negative lag means that \code{var1} leads \code{var2} (i.e. \code{var2} is delayed), a positive lag means that \code{var2} leads \code{var1}. Only lags with \code{abs(lag) <= maxlag} are considered; if the lengths differ, the shorter series is padded with \code{NA}.
 }
 \examples{
 ts1=runif(10)
 ts2=c(1,1,ts1)
-shifted=shift2maxccf(ts1,ts2)
+shifted=shift2maxccf(ts1,ts2,maxlag=5) #lag = -2 (ts1 leads ts2)
 
 }

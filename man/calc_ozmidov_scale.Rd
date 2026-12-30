@@ -7,7 +7,7 @@
 calc_ozmidov_scale(epsilon, N)
 }
 \arguments{
-\item{epsilon}{dissipation rate of TKE or w [m*s]}
+\item{epsilon}{dissipation rate of TKE or w [m^2/s^3]}
 
 \item{N}{Brunt-Vaisala frequency [1/s]}
 }
@@ -18,6 +18,6 @@ Ozmidov length scale [m]
 Calculates the Ozmidov length scale L_OZ = sqrt(epsilon/N^3), with epsilon: TKE dissipation rate, and N: Brunt-Vaisala frequency
 }
 \examples{
-calc_ozmidov_scale(-5/3,1*10^-4)
+calc_ozmidov_scale(10^-3,10^-2)
 
 }

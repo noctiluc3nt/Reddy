@@ -15,7 +15,7 @@ calc_vpd(temp, rh)
 VPD, vapor pressure deficit [Pa]
 }
 \description{
-Calculates vapor pressure deficit (VPD) from temperature and relative humidity using Arrhenius formula
+Calculates vapor pressure deficit (VPD) from temperature and relative humidity using the saturation vapor pressure formula from Hyland and Wexler, 1983 (valid for 273.15 K to 473.15 K)
 }
 \examples{
 calc_vpd(273,70)

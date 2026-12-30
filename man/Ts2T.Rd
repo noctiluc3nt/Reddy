@@ -15,5 +15,5 @@ Ts2T(Ts, q)
 temperature [K]
 }
 \description{
-Converts sonic temperature Ts to temperature T
+Converts sonic temperature Ts to temperature T: \code{T = Ts/(1+0.51*q)}
 }

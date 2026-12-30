@@ -9,7 +9,7 @@ sigma2height(hybrid, Tv = 273.15)
 \arguments{
 \item{hybrid}{scalar or vector, hybrid sigma levels}
 
-\item{Tv}{virtual temperature}
+\item{Tv}{mean virtual temperature of the layer [K], default \code{Tv=273.15}}
 }
 \value{
 hybrid levels converted to physical height [m]

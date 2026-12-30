@@ -30,10 +30,10 @@ calc_quadrant_analysis(
 \item{...}{arguments passed to \code{plot_quadrant_analysis}}
 }
 \value{
-list containing occurrence fraction and strength (calculated based on product and covariance) for all four quadrants (mathematical orientation) as well as the therefrom derived measures exuberance and organization ratio, i.e. the ratio of the strength (or occurrence frequency, respectively) of disorganized to organized structures
+list containing occurrence (number of records) and strength (calculated based on product and covariance) for all four quadrants (mathematical orientation) as well as the therefrom derived measures exuberance and organization ratio, i.e. the ratio of the strength (or occurrence frequency, respectively) of disorganized to organized structures
 }
 \description{
-Calculates occurrence fraction and strength of the four quadrants in the framework of quadrant analysis
+Calculates occurrence (number of records) and strength of the four quadrants in the framework of quadrant analysis
 }
 \examples{
 a=rnorm(100)

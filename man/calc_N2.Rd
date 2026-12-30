@@ -7,9 +7,9 @@
 calc_N2(T1, T2, dz)
 }
 \arguments{
-\item{T1}{temperature at the lower level [K]}
+\item{T1}{temperature at the lower level [K] (potential temperature if available)}
 
-\item{T2}{temperature at the upper level [K]}
+\item{T2}{temperature at the upper level [K] (potential temperature if available)}
 
 \item{dz}{height difference of the two measurements [m]}
 }
@@ -18,4 +18,8 @@ N2 [1/s^2]
 }
 \description{
 calculates Brunt-Vaisala frequency squared (N^2)
+}
+\examples{
+calc_N2(290,291,10)
+
 }

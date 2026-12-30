@@ -11,7 +11,7 @@ calc_flux_footprint_KM2001(
   L,
   v_sd,
   ustar,
-  z0,
+  z0 = NA,
   contours = seq(0.9, 0.1, -0.1),
   nres = 1000,
   dx = 1,
@@ -23,7 +23,7 @@ calc_flux_footprint_KM2001(
 
 \item{ws_mean}{mean horizontal wind speed [m/s] (alternatively you can also use \code{z0})}
 
-\item{wd_mean}{mean wind direction [deg] (used to rotate flux footprint, optional)}
+\item{wd_mean}{mean wind direction [deg] (meteorological convention: direction the wind comes from, clockwise from north; x=east, y=north; used to rotate flux footprint, optional). The footprint then extends from the station towards the bearing \code{wd_mean} (default: along +x, i.e. like \code{wd_mean=90})}
 
 \item{L}{Obukhov length [m]}
 
@@ -31,18 +31,18 @@ calc_flux_footprint_KM2001(
 
 \item{ustar}{friction velocity [m/s]}
 
-\item{z0}{roughness length [m] (either \code{ws_mean} or \code{z0} have to be given)}
+\item{z0}{roughness length [m] (either \code{ws_mean} or \code{z0} have to be given; if both are given \code{ws_mean} is used)}
 
 \item{contours}{which contour lines should be calculated? default: \code{contours=seq(0.9,0.1,-0.1)}}
 
 \item{nres}{number of grid cells used to discretize the flux footprint (integer, default: \code{nres=1000} to get a domain ranging from -500 to 500)}
 
-\item{dx}{resolution (default: \code{dx=1})}
+\item{dx}{resolution [m] (default: \code{dx=1})}
 
 \item{plot}{logical, should the flux footprint be plotted? default \code{plot=TRUE}}
 }
 \value{
-list containing all relevant flux footprint information
+list containing all relevant flux footprint information: \code{x}, \code{y} [m] (distance from the station, x=east, y=north), \code{f2d} [1/m^2] (matrix, \code{f2d[i,j]} belongs to \code{(x[i],y[j])}, integrates to 1), \code{xcontour}, \code{ycontour} [m], \code{contour_levels}, \code{crosswind_integrated} [1/m] (unrotated) and \code{xmax} [m] (location of the maximum of the crosswind-integrated footprint)
 }
 \description{
 Calculates the Flux-Footprint Parametrization (FFP) according to Kormann and Meixner, 2001

@@ -7,7 +7,7 @@
 cov2cf(cov_co2w, rho = NULL)
 }
 \arguments{
-\item{cov_co2w}{covariance cov(co2,w) [m/s]}
+\item{cov_co2w}{covariance cov(co2,w) of the CO2 mixing ratio [kg/kg*m/s]}
 
 \item{rho}{density of air [kg/m^3] (optional)}
 }

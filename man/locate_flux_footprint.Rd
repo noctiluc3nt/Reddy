@@ -9,12 +9,12 @@ locate_flux_footprint(ffp, lon_station, lat_station)
 \arguments{
 \item{ffp}{ffp object returned by \code{calc_flux_footprint_[method]}}
 
-\item{lon_station}{lon of station location}
+\item{lon_station}{lon of station location [deg]}
 
-\item{lat_station}{lat of station location}
+\item{lat_station}{lat of station location [deg]}
 }
 \value{
-ffp object which contains ffp also in lon-lat coordinates (with extension _earth)
+ffp object which contains ffp also in lon-lat coordinates [deg] (with extension _earth: \code{x_earth}, \code{y_earth}, \code{xcontour_earth}, \code{ycontour_earth}). The x-/y-distances [m] (x=east, y=north) are converted on a sphere with radius \code{R_earth()}
 }
 \description{
 Transform flux footprint from (x,y)-coordinates to (lon,lat)-coordinates through given station location (geo-reference)
